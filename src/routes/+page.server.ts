@@ -217,7 +217,7 @@ export const actions = {
 					if (existingCount > 0) {
 						return {
 							success: false,
-							message: '此手機號碼已有即將到來的預約，如需更改請先取消原預約'
+							message: '此手機號碼已有即將到來的預約。請先到「取消預約」取消原預約，或使用預約成功頁的專屬連結。'
 						};
 					}
 				}

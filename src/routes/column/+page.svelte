@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import PagePhoto from '$lib/components/PagePhoto.svelte';
+	import SitePage from '$lib/components/SitePage.svelte';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
@@ -19,33 +21,33 @@
 	<meta name="description" content="Jo造型髮藝髮型保養與技術文章。" />
 </svelte:head>
 
-<div class="min-h-screen bg-[#F9F8F6] pb-16 text-[#2C302E]">
-	<header class="sticky top-0 z-10 border-b border-[#eee7df] bg-white/90 px-5 py-5 backdrop-blur">
-		<div class="mx-auto max-w-3xl">
-			<h1 class="mt-1 text-2xl font-semibold">髮藝專欄</h1>
-		</div>
-	</header>
-
-	<main class="mx-auto max-w-3xl px-5 py-6">
+<SitePage>
+	<main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+		<PagePhoto
+			src="/images/hair-texture.jpg"
+			alt="從後方整理深色髮絲，背景是暖色牆面"
+			tall
+		/>
+		<h1 class="mt-8 font-serif text-4xl">髮藝專欄</h1>
 		{#if data.articles.length > 0}
-			<div class="space-y-3">
+			<div class="mt-6 grid gap-4 md:grid-cols-2">
 				{#each data.articles as article (article.id)}
 					<a
 						href={resolve(`/column/${article.slug}`)}
-						class="block rounded-2xl border border-[#e7ddd4] bg-white p-4 shadow-sm transition-colors hover:border-[#8F9E91]"
+						class="block rounded-2xl border border-[#e3d5c8] bg-white p-5 shadow-sm transition-colors hover:border-[#8e9a86]"
 					>
-						<p class="text-xs text-[#8F9E91]">{formatDate(article.publishedAt)}</p>
-						<h2 class="mt-1 text-lg font-semibold text-[#3f3934]">{article.title}</h2>
-						<p class="mt-2 text-sm leading-6 text-[#746b63]">{article.excerpt}</p>
+						<p class="text-xs text-[#8e9a86]">{formatDate(article.publishedAt)}</p>
+						<h2 class="mt-2 text-xl font-semibold text-[#3a3f3e]">{article.title}</h2>
+						<p class="mt-2 text-sm leading-7 text-[#6a706c]">{article.excerpt}</p>
 					</a>
 				{/each}
 			</div>
 		{:else}
 			<div
-				class="rounded-2xl border border-dashed border-[#ded4ca] bg-white/70 px-4 py-8 text-center text-sm text-[#7d746d]"
+				class="mt-6 rounded-2xl border border-dashed border-[#dcc9b8] bg-white/70 px-4 py-10 text-center text-sm text-[#7c827e]"
 			>
 				文章準備中
 			</div>
 		{/if}
 	</main>
-</div>
+</SitePage>

@@ -443,45 +443,66 @@
 </svelte:head>
 
 <div
-	class="min-h-screen bg-[#F9F8F6] pb-20 font-sans text-[#2C302E] selection:bg-[#8F9E91] selection:text-white"
+	class="min-h-screen bg-[#f3f1ed] pb-20 font-sans text-[#3a3f3e] selection:bg-[#8e9a86] selection:text-white"
 >
-	<header class="sticky top-0 z-10 flex items-center justify-between bg-white px-6 py-6 shadow-sm">
-		<h1
-			class="font-serif text-2xl font-semibold tracking-wide"
-			style="font-family: 'Playfair Display', serif;"
-		>
-			Jo造型髮藝 專屬預約
-		</h1>
-
-		{#if activeDisplayName}
-			<div class="flex items-center gap-3">
-				{#if profile?.pictureUrl}
-					<img
-						src={profile.pictureUrl}
-						alt="Avatar"
-						class="h-8 w-8 rounded-full border border-gray-100"
-					/>
-				{/if}
-				<span class="text-sm font-medium text-gray-600">{activeDisplayName}</span>
+	<header class="sticky top-0 z-10 border-b border-[#e3d5c8] bg-white/95 px-4 py-4 shadow-sm backdrop-blur sm:px-6">
+		<div class="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+			<div class="min-w-0">
+				<a href={resolve('/home')} class="text-xs tracking-[0.16em] text-[#8e9a86]">官網</a>
+				<h1
+					class="font-serif text-xl font-semibold tracking-wide sm:text-2xl"
+				>
+					Jo造型髮藝 專屬預約
+				</h1>
 			</div>
-		{/if}
+
+			<div class="flex items-center justify-between gap-2 sm:justify-end sm:gap-3">
+				<a
+					href={resolve('/my-bookings')}
+					class="rounded-full border border-[#e4d0c6] bg-[#f6f1eb] px-3 py-2 text-sm font-medium text-[#8f5e52]"
+				>
+					取消預約
+				</a>
+				{#if activeDisplayName}
+					<div class="flex items-center gap-2">
+						{#if profile?.pictureUrl}
+							<img
+								src={profile.pictureUrl}
+								alt=""
+								class="h-8 w-8 rounded-full border border-gray-100"
+							/>
+						{/if}
+						<span class="max-w-28 truncate text-sm font-medium text-gray-600 sm:max-w-none"
+							>{activeDisplayName}</span
+						>
+					</div>
+				{/if}
+			</div>
+		</div>
 	</header>
 
-	<main class="mx-auto mt-4 max-w-lg p-6">
+	<main class="mx-auto mt-4 w-full max-w-5xl px-4 py-2 sm:px-6 lg:px-8">
+		<figure class="mb-6 overflow-hidden rounded-[28px]">
+			<img
+				src="/images/hair-texture.jpg"
+				alt="從後方整理深色髮絲，背景是暖色牆面"
+				class="h-32 w-full object-cover sm:h-40"
+			/>
+		</figure>
 		{#if data.announcements?.[0]}
 			<div
-				class="mb-8 flex overflow-hidden rounded-2xl border border-[#e6ddd3] bg-white shadow-sm transition-colors hover:border-[#8F9E91]"
+				class="mb-8 flex overflow-hidden rounded-2xl border border-[#e3d5c8] bg-white shadow-sm transition-colors hover:border-[#8e9a86]"
 			>
 				<a
 					href={resolve('/announcements')}
 					class="marquee-link flex min-h-12 min-w-0 flex-1 items-center"
 				>
-					<div class="self-stretch bg-[#8F9E91] px-0.5"></div>
+					<div class="self-stretch bg-[#8e9a86] px-0.5"></div>
 					<div class="shrink-0 px-3">
-						<span class="text-xs font-semibold tracking-[0.18em] text-[#61705f]">公告</span>
+						<span class="text-xs font-semibold tracking-[0.18em] text-[#6e7c68]">公告</span>
 					</div>
 					<div
-						class="marquee-track min-w-0 flex-1 border-l border-[#eee7df] py-3 text-sm text-[#4f4842]"
+						class="marquee-track min-w-0 flex-1 border-l border-[#e7ddd3] py-3 text-sm text-[#454a48]"
 					>
 						<div class="marquee-inner" class:is-paused={isMarqueePaused}>
 							<span>{data.announcements[0].content}</span>
@@ -493,7 +514,7 @@
 					type="button"
 					on:click={() => (isMarqueePaused = !isMarqueePaused)}
 					aria-label={isMarqueePaused ? '播放公告輪播' : '暫停公告輪播'}
-					class="flex shrink-0 items-center justify-center border-l border-[#eee7df] px-3 text-[#7f766f] transition-colors hover:bg-[#f9f6f3] hover:text-[#4f4842]"
+					class="flex shrink-0 items-center justify-center border-l border-[#e7ddd3] px-3 text-[#7c827e] transition-colors hover:bg-[#f6f1eb] hover:text-[#454a48]"
 				>
 					{#if isMarqueePaused}
 						<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -521,15 +542,15 @@
 		{:else if authMode === 'loading'}
 			<div class="flex flex-col items-center justify-center py-20 text-gray-500">
 				<div
-					class="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[#8F9E91] border-t-transparent"
+					class="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[#8e9a86] border-t-transparent"
 				></div>
 				<p>載入中...</p>
 			</div>
 		{:else if !showBookingForm && authMode === 'web'}
-			<div class="space-y-6 rounded-2xl border border-[#e6ddd3] bg-white p-6 shadow-sm">
+			<div class="mx-auto max-w-xl space-y-6 rounded-2xl border border-[#e3d5c8] bg-white p-6 shadow-sm">
 				<div>
-					<h2 class="text-lg font-semibold text-[#2C302E]">開始預約</h2>
-					<p class="mt-1 text-sm text-[#7f766f]">
+					<h2 class="text-lg font-semibold text-[#3a3f3e]">開始預約</h2>
+					<p class="mt-1 text-sm text-[#7c827e]">
 						請填寫姓名與手機號碼。預約成功後會提供專屬連結，方便之後查看或取消。
 					</p>
 				</div>
@@ -541,13 +562,13 @@
 				{/if}
 
 				<form class="space-y-3" on:submit|preventDefault={submitGuestAuth}>
-					<p class="text-xs font-medium tracking-wide text-[#61705f]">訪客預約</p>
+					<p class="text-xs font-medium tracking-wide text-[#6e7c68]">訪客預約</p>
 					<input
 						type="text"
 						autocomplete="name"
 						placeholder="稱呼／姓名（必填）"
 						bind:value={guestName}
-						class="w-full rounded-xl border border-[#e6ddd3] px-4 py-3 text-sm"
+						class="w-full rounded-xl border border-[#e3d5c8] px-4 py-3 text-sm"
 						required
 					/>
 					<input
@@ -556,7 +577,7 @@
 						autocomplete="tel"
 						placeholder="手機號碼（09xxxxxxxx）"
 						bind:value={guestPhone}
-						class="w-full rounded-xl border border-[#e6ddd3] px-4 py-3 text-sm"
+						class="w-full rounded-xl border border-[#e3d5c8] px-4 py-3 text-sm"
 						required
 					/>
 					{#if data.turnstileEnabled && data.turnstileSiteKey}
@@ -565,19 +586,22 @@
 					<button
 						type="submit"
 						disabled={guestSubmitting}
-						class="w-full rounded-xl bg-[#2C302E] px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
+						class="w-full rounded-xl bg-[#3a3f3e] px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
 					>
 						{guestSubmitting ? '驗證中…' : '繼續預約'}
 					</button>
-					<p class="text-xs leading-relaxed text-[#9a918a]">
+					<p class="text-xs leading-relaxed text-[#949a96]">
 						成功後請保存專屬管理連結。也可加入官方 LINE，之後用圖文選單更方便。
 					</p>
+					<a href={resolve('/my-bookings')} class="inline-flex text-sm font-medium text-[#8f5e52] underline">
+						已經預約，我要取消
+					</a>
 				</form>
 			</div>
 		{:else if !showBookingForm}
 			<div class="flex flex-col items-center justify-center py-20 text-gray-500">
 				<div
-					class="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[#8F9E91] border-t-transparent"
+					class="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[#8e9a86] border-t-transparent"
 				></div>
 				<p>LINE 登入載入中...</p>
 			</div>
@@ -599,19 +623,19 @@
 				<input type="hidden" name="appointmentDate" value="{selectedDate}T{selectedTime}" />
 
 				<!-- Progress Indicator -->
-				<div class="mb-8 flex items-center justify-between px-2">
+				<div class="mx-auto mb-8 flex max-w-xl items-center justify-between px-2">
 					{#each [1, 2, 3] as s}
 						<div class="flex flex-col items-center">
 							<div
 								class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors duration-300 {step >=
 								s
-									? 'bg-[#8F9E91] text-white'
+									? 'bg-[#8e9a86] text-white'
 									: 'bg-gray-200 text-gray-400'}"
 							>
 								{s}
 							</div>
 							<span
-								class="mt-2 text-xs font-medium {step >= s ? 'text-[#8F9E91]' : 'text-gray-400'}"
+								class="mt-2 text-xs font-medium {step >= s ? 'text-[#8e9a86]' : 'text-gray-400'}"
 							>
 								{s === 1 ? '選擇服務' : s === 2 ? '選擇日期' : '選擇時間'}
 							</span>
@@ -619,7 +643,7 @@
 						{#if s < 3}
 							<div
 								class="mx-2 h-[2px] flex-1 {step > s
-									? 'bg-[#8F9E91]'
+									? 'bg-[#8e9a86]'
 									: 'bg-gray-200'} transition-colors duration-300"
 							></div>
 						{/if}
@@ -632,18 +656,18 @@
 						<!-- Party size selector -->
 						<div class="mb-6">
 							<h2 class="mb-3 flex items-center gap-2 text-lg font-semibold">
-								<span class="inline-block h-5 w-1 rounded-full bg-[#8F9E91]"></span>
+								<span class="inline-block h-5 w-1 rounded-full bg-[#8e9a86]"></span>
 								幾位一起來？
 							</h2>
-							<div class="flex gap-2">
+							<div class="grid max-w-md grid-cols-5 gap-2">
 								{#each [1, 2, 3, 4, 5] as n}
 									<button
 										type="button"
 										on:click={() => handlePartySizeChange(n)}
-										class="flex-1 rounded-xl border py-2.5 text-sm font-medium transition-all duration-200 {partySize ===
+										class="w-full rounded-xl border py-2.5 text-sm font-medium transition-all duration-200 {partySize ===
 										n
-											? 'border-[#8F9E91] bg-[#8F9E91] text-white shadow-md'
-											: 'border-gray-200 bg-white text-gray-600 hover:border-[#8F9E91]'}"
+											? 'border-[#8e9a86] bg-[#8e9a86] text-white shadow-md'
+											: 'border-gray-200 bg-white text-gray-600 hover:border-[#8e9a86]'}"
 									>
 										{n}人
 									</button>
@@ -655,26 +679,26 @@
 						{#each Array(partySize) as _, i}
 							<div class="mb-6" in:slide={{ duration: 200 }}>
 								{#if partySize > 1}
-									<h3 class="mb-3 flex items-center gap-2 text-base font-semibold text-[#4c4640]">
+									<h3 class="mb-3 flex items-center gap-2 text-base font-semibold text-[#454a48]">
 										<span
-											class="flex h-6 w-6 items-center justify-center rounded-full bg-[#f1ebe4] text-xs font-bold text-[#8F9E91]"
+											class="flex h-6 w-6 items-center justify-center rounded-full bg-[#f1ebe4] text-xs font-bold text-[#8e9a86]"
 											>{i + 1}</span
 										>
 										第 {i + 1} 位
 										{#if selectedServices[i]}
-											<span class="ml-auto text-xs font-normal text-[#8F9E91]"
+											<span class="ml-auto text-xs font-normal text-[#8e9a86]"
 												>已選：{selectedServices[i]!.name}</span
 											>
 										{/if}
 									</h3>
 								{:else}
 									<h2 class="mb-4 flex items-center gap-2 text-lg font-semibold">
-										<span class="inline-block h-5 w-1 rounded-full bg-[#8F9E91]"></span>
+										<span class="inline-block h-5 w-1 rounded-full bg-[#8e9a86]"></span>
 										請選擇服務項目
 									</h2>
 								{/if}
 
-								<div class="grid grid-cols-2 gap-3">
+								<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
 									{#each services as item}
 										<label class="group cursor-pointer">
 											<input
@@ -691,7 +715,7 @@
 											<div
 												class="flex min-h-[5rem] flex-col justify-center rounded-2xl border
                               border-gray-200 bg-white p-4 text-center
-                              transition-all duration-200 peer-checked:border-[#8F9E91] peer-checked:bg-[#8F9E91] peer-checked:text-white peer-checked:shadow-md hover:border-[#8F9E91]"
+                              transition-all duration-200 peer-checked:border-[#8e9a86] peer-checked:bg-[#8e9a86] peer-checked:text-white peer-checked:shadow-md hover:border-[#8e9a86]"
 											>
 												<span class="font-medium">{item.name}</span>
 												<span
@@ -708,7 +732,7 @@
 
 						{#if allServicesSelected && partySize > 1}
 							<div
-								class="mb-4 rounded-2xl border border-[#e3eadf] bg-[#f6faf4]/92 px-4 py-3 text-sm text-[#61705f]"
+								class="mb-4 rounded-2xl border border-[#dce6d8] bg-[#eef2ea]/92 px-4 py-3 text-sm text-[#6e7c68]"
 								in:fade={{ duration: 150 }}
 							>
 								共 {partySize} 人・預計 {totalDuration} 分鐘
@@ -723,7 +747,7 @@
 									step = 2;
 									window.scrollTo(0, 0);
 								}}
-								class="rounded-xl bg-[#2C302E] px-6 py-3 font-medium text-white shadow-sm transition-all hover:bg-black hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+								class="rounded-xl bg-[#3a3f3e] px-6 py-3 font-medium text-white shadow-sm transition-all hover:bg-black hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
 							>
 								下一步
 							</button>
@@ -736,7 +760,7 @@
 					<div in:fade={{ duration: 200 }}>
 						<div class="mb-4 flex items-center justify-between">
 							<h2 class="flex items-center gap-2 text-lg font-semibold">
-								<span class="inline-block h-5 w-1 rounded-full bg-[#8F9E91]"></span>
+								<span class="inline-block h-5 w-1 rounded-full bg-[#8e9a86]"></span>
 								選擇日期
 							</h2>
 							<button
@@ -749,13 +773,14 @@
 							>
 						</div>
 
-						<div class="mb-6 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+						<div class="mb-6 grid gap-6 lg:grid-cols-2 lg:items-start">
+						<div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
 							{#if partySize > 1}
 								<div class="mb-1 flex items-center justify-between">
 									<span class="text-sm text-gray-500">已選服務（{partySize}人）</span>
-									<span class="text-xs font-medium text-[#8F9E91]">共 {totalDuration} 分鐘</span>
+									<span class="text-xs font-medium text-[#8e9a86]">共 {totalDuration} 分鐘</span>
 								</div>
-								<p class="text-sm font-medium text-[#2C302E]">{serviceSummary}</p>
+								<p class="text-sm font-medium text-[#3a3f3e]">{serviceSummary}</p>
 							{:else}
 								<div class="flex items-center justify-between">
 									<span class="text-gray-500">已選服務</span>
@@ -776,7 +801,7 @@
 									on:click={calPrevMonth}
 									disabled={!canCalPrev}
 									aria-label="上個月"
-									class="rounded-lg p-1.5 text-[#5c554f] transition-colors hover:bg-[#f5f0eb] disabled:opacity-30"
+									class="rounded-lg p-1.5 text-[#5c615e] transition-colors hover:bg-[#f4efe8] disabled:opacity-30"
 								>
 									<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
 										><path
@@ -787,13 +812,13 @@
 										/></svg
 									>
 								</button>
-								<span class="text-sm font-semibold text-[#4c4640]">{calMonthLabel}</span>
+								<span class="text-sm font-semibold text-[#454a48]">{calMonthLabel}</span>
 								<button
 									type="button"
 									on:click={calNextMonth}
 									disabled={!canCalNext}
 									aria-label="下個月"
-									class="rounded-lg p-1.5 text-[#5c554f] transition-colors hover:bg-[#f5f0eb] disabled:opacity-30"
+									class="rounded-lg p-1.5 text-[#5c615e] transition-colors hover:bg-[#f4efe8] disabled:opacity-30"
 								>
 									<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
 										><path
@@ -806,7 +831,7 @@
 								</button>
 							</div>
 							<!-- weekday header -->
-							<div class="mb-1 grid grid-cols-7 text-center text-xs font-medium text-[#9b918a]">
+							<div class="mb-1 grid grid-cols-7 text-center text-xs font-medium text-[#949a96]">
 								{#each WEEKDAY_LABELS as label}
 									<div class="py-1">{label}</div>
 								{/each}
@@ -832,17 +857,17 @@
 											{#if disabled}
 												<div
 													class="flex h-12 w-full flex-col items-center justify-center rounded-lg text-sm
-													{fullClosure ? 'bg-[#f0dfdb]' : sunday ? 'bg-gray-50' : ''} cursor-not-allowed"
+													{fullClosure ? 'bg-[#f0e0d8]' : sunday ? 'bg-gray-50' : ''} cursor-not-allowed"
 												>
 													<span
 														class={fullClosure
-															? 'text-[#8c5656]/60'
+															? 'text-[#8f5e52]/60'
 															: sunday
-																? 'text-[#c08080]/50'
+																? 'text-[#c49286]/50'
 																: 'text-gray-300'}>{day}</span
 													>
 													{#if fullClosure}
-														<span class="mt-0.5 text-[8px] leading-none text-[#8c5656]">休</span>
+														<span class="mt-0.5 text-[8px] leading-none text-[#8f5e52]">休</span>
 													{/if}
 												</div>
 											{:else}
@@ -851,12 +876,12 @@
 													on:click={() => (selectedDate = ds)}
 													class="flex h-12 w-full flex-col items-center justify-center rounded-lg text-sm transition-all
 													{selectedDate === ds
-														? 'bg-[#8F9E91] font-semibold text-white shadow-sm'
+														? 'bg-[#8e9a86] font-semibold text-white shadow-sm'
 														: hasTimeClosure
-															? 'bg-[#e8edf2] text-[#4c4640] hover:bg-[#dce3e9]'
+															? 'bg-[#e4ebf0] text-[#454a48] hover:bg-[#d5e0e8]'
 															: ds === todayStr
-																? 'font-semibold text-[#8F9E91] ring-1 ring-[#8F9E91]/40 hover:bg-[#f5f0eb]'
-																: 'text-[#4c4640] hover:bg-[#f5f0eb]'}"
+																? 'font-semibold text-[#8e9a86] ring-1 ring-[#8e9a86]/40 hover:bg-[#f4efe8]'
+																: 'text-[#454a48] hover:bg-[#f4efe8]'}"
 												>
 													<span>{day}</span>
 													{#if hasTimeClosure}
@@ -864,7 +889,7 @@
 															class="mt-0.5 rounded-sm px-1 text-[8px] leading-tight {selectedDate ===
 															ds
 																? 'bg-white/20 text-white/80'
-																: 'bg-[#e8edf2] text-[#6b7d8d]'}">部分休</span
+																: 'bg-[#e4ebf0] text-[#6e8494]'}">部分休</span
 														>
 													{/if}
 												</button>
@@ -875,14 +900,14 @@
 							</div>
 							<!-- legend -->
 							<div
-								class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-[#9b918a]"
+								class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-[#949a96]"
 							>
 								<span class="flex items-center gap-1"
-									><span class="inline-block h-2.5 w-2.5 rounded-sm bg-[#8F9E91]"></span>已選</span
+									><span class="inline-block h-2.5 w-2.5 rounded-sm bg-[#8e9a86]"></span>已選</span
 								>
 								<span class="flex items-center gap-1"
 									><span
-										class="inline-block h-2.5 w-2.5 rounded-sm bg-[#fdf5f3] ring-1 ring-[#e8d5d0]"
+										class="inline-block h-2.5 w-2.5 rounded-sm bg-[#f6f1eb] ring-1 ring-[#e6d3c8]"
 									></span>公休</span
 								>
 								<span class="flex items-center gap-1"
@@ -890,6 +915,7 @@
 									></span>週日</span
 								>
 							</div>
+						</div>
 						</div>
 
 						<div class="mt-8 flex items-center justify-between">
@@ -908,7 +934,7 @@
 									step = 3;
 									window.scrollTo(0, 0);
 								}}
-								class="rounded-xl bg-[#2C302E] px-6 py-3 font-medium text-white shadow-sm transition-all hover:bg-black hover:shadow-md"
+								class="rounded-xl bg-[#3a3f3e] px-6 py-3 font-medium text-white shadow-sm transition-all hover:bg-black hover:shadow-md"
 							>
 								下一步
 							</button>
@@ -921,7 +947,7 @@
 					<div in:fade={{ duration: 200 }}>
 						<div class="mb-4 flex items-center justify-between">
 							<h2 class="flex items-center gap-2 text-lg font-semibold">
-								<span class="inline-block h-5 w-1 rounded-full bg-[#8F9E91]"></span>
+								<span class="inline-block h-5 w-1 rounded-full bg-[#8e9a86]"></span>
 								選擇時段
 							</h2>
 							<button
@@ -936,13 +962,13 @@
 
 						{#if partySize > 1}
 							<div
-								class="mb-4 rounded-2xl border border-[#e3eadf] bg-[#f6faf4]/92 px-4 py-3 text-sm text-[#61705f]"
+								class="mb-4 rounded-2xl border border-[#dce6d8] bg-[#eef2ea]/92 px-4 py-3 text-sm text-[#6e7c68]"
 							>
 								{partySize}人・{serviceSummary}・共 {totalDuration} 分鐘
 							</div>
 						{/if}
 
-						<div class="mb-8 grid grid-cols-3 gap-3">
+						<div class="mb-8 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
 							{#each availableSlots as slot}
 								{#if slot.available}
 									<label class="cursor-pointer">
@@ -956,8 +982,8 @@
 										/>
 										<div
 											class="rounded-xl border border-gray-200 bg-white py-3 text-center
-                                font-medium transition-all duration-200 peer-checked:border-[#2C302E]
-                                peer-checked:bg-[#2C302E] peer-checked:text-white peer-checked:shadow-md hover:border-[#8F9E91]"
+                                font-medium transition-all duration-200 peer-checked:border-[#3a3f3e]
+                                peer-checked:bg-[#3a3f3e] peer-checked:text-white peer-checked:shadow-md hover:border-[#8e9a86]"
 										>
 											{formatTime12h(slot.time)}
 										</div>
@@ -972,12 +998,12 @@
 							{/each}
 						</div>
 
-						<p class="rounded-xl bg-[#f9f6f3] px-4 py-3 text-sm leading-relaxed text-[#5c554f]">
+						<p class="rounded-xl bg-[#f6f1eb] px-4 py-3 text-sm leading-relaxed text-[#5c615e]">
 							若超過預約時間 10 分鐘，預約將不予保留。
 						</p>
 
 						<div
-							class="fixed right-4 bottom-4 left-4 z-20 mx-auto mt-12 flex max-w-lg items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"
+							class="fixed right-4 bottom-4 left-4 z-20 mx-auto flex max-w-5xl items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"
 						>
 							<button
 								type="button"
@@ -991,7 +1017,7 @@
 							<button
 								type="submit"
 								disabled={!selectedTime || !canSubmitBooking || isSubmitting}
-								class="ml-4 flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#8F9E91] px-8 py-3 font-medium text-white shadow-md transition-all hover:bg-[#7A8A7C] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+								class="ml-4 flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#8e9a86] px-8 py-3 font-medium text-white shadow-md transition-all hover:bg-[#748578] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
 							>
 								{#if isSubmitting}
 									<div

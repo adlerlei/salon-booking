@@ -1,2 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700&display=swap');
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
+
+@theme {
+	--font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+	--font-serif: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+}
+
+html {
+	font-family: var(--font-sans);
+	/* 莫蘭迪：黑灰 #3a3f3e、鼠尾草綠 #8e9a86、灰霧藍 #8fa3b0、咖啡 #a4846c、紙色 #f3f1ed */
+}
+
+body {
+	font-weight: 500;
+	-webkit-font-smoothing: antialiased;
+}
+
+.font-serif {
+	font-weight: 700;
+}

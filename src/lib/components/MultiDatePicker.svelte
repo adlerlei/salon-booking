@@ -103,7 +103,7 @@
 	}
 </script>
 
-<div class="rounded-2xl border border-[#dfd3c8] bg-white p-4">
+<div class="rounded-2xl border border-[#e0d0c2] bg-white p-4">
 	<!-- header -->
 	<div class="mb-3 flex items-center justify-between">
 		<button
@@ -111,18 +111,18 @@
 			onclick={prevMonth}
 			disabled={!canGoPrev}
 			aria-label="上個月"
-			class="rounded-lg p-1.5 text-[#5c554f] transition-colors hover:bg-[#f5f0eb] disabled:opacity-30"
+			class="rounded-lg p-1.5 text-[#5c615e] transition-colors hover:bg-[#f4efe8] disabled:opacity-30"
 		>
 			<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
 			</svg>
 		</button>
-		<span class="text-sm font-semibold text-[#4c4640]">{monthLabel}</span>
+		<span class="text-sm font-semibold text-[#454a48]">{monthLabel}</span>
 		<button
 			type="button"
 			onclick={nextMonth}
 			aria-label="下個月"
-			class="rounded-lg p-1.5 text-[#5c554f] transition-colors hover:bg-[#f5f0eb]"
+			class="rounded-lg p-1.5 text-[#5c615e] transition-colors hover:bg-[#f4efe8]"
 		>
 			<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -131,7 +131,7 @@
 	</div>
 
 	<!-- weekday labels -->
-	<div class="mb-1 grid grid-cols-7 text-center text-xs font-medium text-[#9b918a]">
+	<div class="mb-1 grid grid-cols-7 text-center text-xs font-medium text-[#949a96]">
 		{#each WEEKDAY_LABELS as label}
 			<div class="py-1">{label}</div>
 		{/each}
@@ -150,10 +150,10 @@
 						onclick={() => toggle(day)}
 						class="relative flex h-9 w-full items-center justify-center rounded-lg text-sm transition-all
 							{isSelected(day)
-								? 'bg-[#8F9E91] font-semibold text-white shadow-sm'
+								? 'bg-[#8e9a86] font-semibold text-white shadow-sm'
 								: isToday(day)
-									? 'font-semibold text-[#8F9E91] ring-1 ring-[#8F9E91]/40'
-									: 'text-[#4c4640] hover:bg-[#f5f0eb]'}
+									? 'font-semibold text-[#8e9a86] ring-1 ring-[#8e9a86]/40'
+									: 'text-[#454a48] hover:bg-[#f4efe8]'}
 							disabled:cursor-not-allowed disabled:opacity-30"
 					>
 						{day}
@@ -166,13 +166,13 @@
 	<!-- selected count + clear -->
 	{#if selectedDates.length > 0}
 		<div class="mt-3 flex items-center justify-between" transition:slide={{ duration: 200 }}>
-			<span class="text-sm text-[#5c554f]">
-				已選 <strong class="text-[#8F9E91]">{selectedDates.length}</strong> 天
+			<span class="text-sm text-[#5c615e]">
+				已選 <strong class="text-[#8e9a86]">{selectedDates.length}</strong> 天
 			</span>
 			<button
 				type="button"
 				onclick={clearAll}
-				class="text-sm text-[#a09488] underline-offset-2 hover:text-[#6b6159] hover:underline"
+				class="text-sm text-[#8a6b56] underline-offset-2 hover:text-[#8a6b56] hover:underline"
 			>
 				清除全部
 			</button>

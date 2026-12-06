@@ -1,8 +1,9 @@
 # Jo造型髮藝 — 改版任務與解法
 
-版本對應：現行線上 `0.2.6`  
-分支：`cursor/phase1-multi-identity`（簡化後持續在此修改，不另開）  
-原則：獨立分支；LINE 圖文選單與熟客流程不破壞；**一套預約系統、兩種入口**。
+版本對應：現行線上 `0.2.9`（與 `package.json` 相同）  
+分支：`main`／`develop`  
+正式網址：`https://jo-salon.jianyinlyu.com`（Pages 預設網址 `https://salon-booking-1uu.pages.dev` 仍可用）  
+原則：一套預約系統、兩種入口；LINE 圖文選單與熟客預約流程維持可用。
 
 > 本檔為改版規劃與任務的**唯一來源**。  
 > 外部金鑰／設定 → [`SETUP-TODO.md`](./SETUP-TODO.md)。
@@ -13,11 +14,13 @@
 
 ```
 同一套預約系統
-├── 入口 A：LINE 圖文選單 → LIFF（熟客，完全不變）
-├── 入口 B：Google 商家／官網 → 訪客預約（名稱 + 手機）
+├── 入口 A：LINE 圖文選單 → LIFF（熟客預約已實機確認）
+├── 入口 B：Google 商家／官網 → 訪客預約（名稱 + 手機；已實機確認）
+├── 正式網域：https://jo-salon.jianyinlyu.com
 ├── 共用：同一資料庫、同一時段池、防重複預約
-├── 訪客取消：專屬管理／取消連結（非只靠手機號碼登入）
-├── 店家通知：LINE（保留額度保護）+ 後台 PWA Web Push
+├── 訪客取消：專屬管理／取消連結（已實機確認）
+├── 取消預約：LINE 與同一瀏覽器的訪客都在「取消預約」/my-bookings；訪客跨裝置用專屬連結
+├── 店家通知：LINE（保留額度保護）+ 後台 PWA Web Push（推播已實機成功）
 └── 成功頁可溫和引導加入官方 LINE（不強制）
 ```
 
@@ -27,7 +30,8 @@
 2. **不做** Telegram  
 3. 外部客人：**名稱 + 手機**寫入 DB；取消靠**專屬連結**  
 4. 管理員通知：**LINE + PWA** 雙通道  
-5. 預約系統只有一套
+5. 預約系統只有一套  
+6. 取消預約集中在 `/my-bookings`（圖文選單網址不變）。訪客若換裝置，仍用成功頁的專屬連結
 
 ---
 
@@ -60,23 +64,43 @@
 
 ### B. 店家通知
 
-- [x] PWA + Web Push 骨架（待 VAPID）
+- [x] PWA + Web Push（VAPID 已寫入正式環境）
 - [x] LINE 通知保留額度保護
 - [x] 通知可帶來源／手機
 - [x] **已移除** Telegram
-- [ ] VAPID 填入後實機驗證
+- [x] VAPID 實機驗證：新預約可成功推播
 
 ### C. 官網（給 Google 商家）
 
 - [x] `/home`、`/services`、`/faq`
+- [x] 自訂網域 `https://jo-salon.jianyinlyu.com`
+- [x] Google 商家連結已填；訪客預約已實機確認正常
 - [ ] SEO／sitemap／JSON-LD／llms.txt（可後補）
-- [ ] Google 商家填連結（外部）
 
-### D. 上線前
+### D. 上線
 
-- [ ] 遠端 D1 migration（你確認後再打）
-- [ ] 預覽驗證：LINE 舊流程、訪客預約、專屬取消、PWA 推播
-- [ ] 合併後正式部署
+- [x] 遠端 D1 migration 已套用（含 `push_subscriptions`、`manage_token`）
+- [x] 實機確認：LINE 熟客預約、Google 商家訪客預約、訪客專屬取消、PWA 推播
+- [x] 已合併 `main`／`develop` 並正式部署 `0.2.8`
+
+---
+
+## 尚未完成
+
+- [ ] Cloudflare Turnstile 金鑰（**先緩做**。未設時訪客預約跳過驗證）→ 見 [`SETUP-TODO.md`](./SETUP-TODO.md)
+- [ ] SEO／sitemap／JSON-LD／llms.txt（可後補）
+- [ ] PWA 已可穩定收新預約通知；再決定是否減少 LINE 自動通知
+
+## `0.2.9` 已完成
+
+- [x] 官網與顧客頁面支援電腦、平板、手機
+- [x] 字體改為較粗的 Noto Sans TC；配色為莫蘭迪（黑灰、鼠尾草綠、灰霧藍、咖啡）
+- [x] 每個頁面都有氛圍圖片（不是店內實拍，之後可換）
+- [x] 明確取消預約
+  - 導覽與預約頁都有「取消預約」，進入 `/my-bookings`
+  - LINE 熟客可在該頁用 LINE 登入，對即將到來的預約按「取消這筆預約」
+  - 同一瀏覽器的訪客也在該頁取消
+  - 換裝置的訪客仍用成功頁專屬連結；連結頁會先確認再取消
 
 ---
 
@@ -88,6 +112,7 @@
 - 第二套預約系統  
 - 完整 POS／多設計師排班  
 - 商店購物  
+- 只用手機號碼查出全部預約再取消
 
 ---
 
@@ -96,4 +121,6 @@
 1. 收斂程式：移除 Google／Telegram  
 2. 訪客名稱必填＋`manageToken` 專屬取消頁  
 3. 成功頁顯示管理連結＋可選引導加 LINE  
-4. 金鑰（VAPID／Turnstile）→ 預覽 → migration → 上線  
+4. VAPID、遠端 migration、自訂網域、正式部署與實機確認（已完成）  
+5. 剩下：Turnstile（先緩做）、SEO（可後補）、是否減少 LINE 自動通知  
+6. 官網自適應、莫蘭迪配色、全站圖像與明確取消預約（`0.2.9`）

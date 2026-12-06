@@ -2,78 +2,74 @@
 
 > 定案：**LINE 熟客不變**＋**訪客（名稱＋手機）**＋**LINE／PWA 雙通道通知**。  
 > **不做** Google 登入、**不做** Telegram。  
-> 金鑰填好後跟我說，我告訴你貼哪裡、怎麼測。
+> 正式網址：`https://jo-salon.jianyinlyu.com`
 
 ---
 
-## 必做
+## 已完成
 
-### 1. Web Push VAPID 金鑰（後台手機推播）
+### Web Push VAPID
 
-- **用途**：管理員加入主畫面後收新預約推播（不吃 LINE 200 則）
-- **產生**：回來跟我說，或本機 `npx web-push generate-vapid-keys`
-- **變數**：
-  - `WEB_PUSH_VAPID_PUBLIC_KEY`
-  - `WEB_PUSH_VAPID_PRIVATE_KEY`
-  - `WEB_PUSH_VAPID_SUBJECT`（如 `mailto:你的信箱`）
+- 正式環境已有 `WEB_PUSH_VAPID_PUBLIC_KEY`、`WEB_PUSH_VAPID_PRIVATE_KEY`、`WEB_PUSH_VAPID_SUBJECT`
+- 實機已確認：新預約可以成功推播
 
-### 2. Cloudflare Turnstile（訪客防機器人）
+### 遠端 D1
 
-- **用途**：網頁訪客預約防濫用
+- migration 已套用，沒有待套用的變更
+
+### 自訂網域
+
+- `https://jo-salon.jianyinlyu.com` 已掛在 Pages 專案 `salon-booking`
+- `https://salon-booking-1uu.pages.dev` 仍可用
+
+### Google 商家連結（訪客）
+
+- 已填並實機確認訪客預約正常
+- 網站：`https://jo-salon.jianyinlyu.com/home`
+- 預約：`https://jo-salon.jianyinlyu.com/`
+
+### LINE 熟客
+
+- 圖文選單預約已實機確認正常
+- 取消在「取消預約」頁：`https://jo-salon.jianyinlyu.com/my-bookings`（LINE 圖文選單仍可用 `https://liff.line.me/2009342816-q0rukZhq/my-bookings`）
+- 同一瀏覽器的訪客也在該頁取消；換裝置仍用成功頁專屬連結 `/manage/[token]`
+
+---
+
+## 尚未完成
+
+### 1. Cloudflare Turnstile（訪客防機器人）— 先緩做
+
+- **用途**：網頁訪客預約防濫用。未設金鑰時程式會跳過驗證，預約仍可用
+- **現況**：先不做。官網自適應與取消預約完成後再申請
 - **申請**：Cloudflare Dashboard → Turnstile
+- **網域**：`jo-salon.jianyinlyu.com`（本機測試可再加 `localhost`）
 - **變數**：
   - `PUBLIC_TURNSTILE_SITE_KEY`
   - `TURNSTILE_SECRET_KEY`
+- 要做時跟我說「Turnstile 好了」
 
-### 3. 遠端 D1 Migration（上線前）
+### 2. LINE 自動通知要不要減少（待決定）
 
-```sh
-npx wrangler d1 migrations apply salon-booking-db --remote
-```
-
-正式套用前先跟我確認。
-
----
-
-## 選做
-
-### 4. 自訂網域
-
-提升 Google 商家與品牌信任；之後再綁 Cloudflare Pages。
-
-### 5. Google 商家檔案連結
-
-- 網站：`https://salon-booking-1uu.pages.dev/home`（已遷至 jianyinlyu 帳號；可再綁自訂網域）
-- 預約：`https://salon-booking-1uu.pages.dev/`（與 LINE 同一套；切換前需改 LIFF／圖文選單網址）
-
-### 6. LINE 通知
-
-- 現有 `LINE_CHANNEL_ACCESS_TOKEN` 可繼續用（有額度就推）
-- 圖文選單**不必改**
-- PWA 穩定後可再決定是否減少 LINE 自動通知
+- PWA 推播已可用，LINE 仍受每月額度保護
+- 現有 `LINE_CHANNEL_ACCESS_TOKEN` 可繼續用
+- 圖文選單不必改
+- 決定減少 LINE 自動通知時再跟我說
 
 ---
 
 ## 變數總表
 
-| 變數 | 必要？ | 用途 |
-|------|--------|------|
-| `WEB_PUSH_VAPID_PUBLIC_KEY` | 推播要 | Web Push |
-| `WEB_PUSH_VAPID_PRIVATE_KEY` | 推播要 | Web Push |
-| `WEB_PUSH_VAPID_SUBJECT` | 推播要 | 如 mailto |
-| `PUBLIC_TURNSTILE_SITE_KEY` | 訪客防機器人要 | Turnstile |
-| `TURNSTILE_SECRET_KEY` | 同上 | Turnstile |
+| 變數 | 狀態 | 用途 |
+|------|------|------|
+| `WEB_PUSH_VAPID_PUBLIC_KEY` | 正式環境已有 | Web Push |
+| `WEB_PUSH_VAPID_PRIVATE_KEY` | 正式環境已有 | Web Push |
+| `WEB_PUSH_VAPID_SUBJECT` | 正式環境已有 | 如 mailto |
+| `PUBLIC_TURNSTILE_SITE_KEY` | 尚未設定 | Turnstile |
+| `TURNSTILE_SECRET_KEY` | 尚未設定 | Turnstile |
 | `LINE_SESSION_SECRET` | 已有 | Session |
-| `LINE_CHANNEL_ACCESS_TOKEN` | 已有 | LINE 管理員通知（過渡） |
+| `LINE_CHANNEL_ACCESS_TOKEN` | 已有 | LINE 管理員通知 |
 
 ~~已取消申請：Google OAuth、Telegram Bot~~
 
 設定位置：本機 `.env`；正式用 Cloudflare Pages Environment variables／Secrets。
-
----
-
-## 你回來後可以這樣問
-
-- 「VAPID 金鑰怎麼產生」
-- 「Turnstile 好了」
-- 「可以套遠端 migration 了嗎」

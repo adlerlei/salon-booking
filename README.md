@@ -2,7 +2,7 @@
 
 掛載於 LINE 官方帳號的美髮預約 Web App（LIFF），透過 LINE 圖形選單進入，全程手機操作。
 
-版本：`0.2.6`（與 `package.json` 相同。後台標題旁的版本號在下次部署後才會變成這個號碼。）
+版本：`0.2.9`（與 `package.json` 相同。）
 
 改版任務、問題與解法、階段清單 → 見 [`ROADMAP.md`](./ROADMAP.md)（以此為唯一來源，勿在本檔重複維護規劃細節）。  
 外部申請／金鑰待辦 → 見 [`SETUP-TODO.md`](./SETUP-TODO.md)。
@@ -73,14 +73,18 @@ npm run deploy:prod
 
 ## 頁面路由
 
-| 路徑               | 說明                                           |
-| ------------------ | ---------------------------------------------- |
-| `/`                | 預約主頁面（三步驟：選服務 → 選日期 → 選時段） |
-| `/booking-success` | 預約成功頁（✅ 已完成）                        |
-| `/my-bookings`     | 個人預約列表 + 取消功能（✅ 已完成）           |
-| `/announcements`   | 公告列表（✅ 已完成）                          |
-| `/column`          | 髮藝專欄列表與文章（✅ 已完成）                |
-| `/admin`           | 管理後台（✅ LINE 登入 + 管理員白名單）        |
+| 路徑               | 說明                                                     |
+| ------------------ | -------------------------------------------------------- |
+| `/`                | 預約主頁面（三步驟：選服務 → 選日期 → 選時段）           |
+| `/home`            | 官網首頁                                                 |
+| `/services`        | 服務項目                                                 |
+| `/faq`             | 常見問題                                                 |
+| `/booking-success` | 預約成功頁（✅ 已完成）                                  |
+| `/my-bookings`     | 取消預約：LINE 登入，或同一瀏覽器的訪客（✅）            |
+| `/manage/[token]`  | 訪客專屬管理／取消連結（✅ 已實機確認）                  |
+| `/announcements`   | 公告列表（✅ 已完成）                                    |
+| `/column`          | 髮藝專欄列表與文章（✅ 已完成）                          |
+| `/admin`           | 管理後台（✅ LINE 登入 + 管理員白名單）                  |
 
 ---
 
@@ -90,8 +94,14 @@ npm run deploy:prod
   `https://liff.line.me/2009342816-q0rukZhq/`
 - **顧客個人預約紀錄網址 (綁定於 LINE 圖文選單)**:
   `https://liff.line.me/2009342816-q0rukZhq/my-bookings`
+- **官網**:
+  `https://jo-salon.jianyinlyu.com/home`
+- **網頁訪客預約**（與 LINE 同一套）:
+  `https://jo-salon.jianyinlyu.com/`
 - **管理員專屬後台 (需加入權限白名單)**:
-  `https://salon-booking-a01.pages.dev/admin`
+  `https://jo-salon.jianyinlyu.com/admin`
+- **Pages 預設網址**（仍可用）:
+  `https://salon-booking-1uu.pages.dev`
 - **公告**:
   `https://liff.line.me/2009342816-q0rukZhq/announcements`
 - **髮藝專欄**:
@@ -224,11 +234,12 @@ npm run deploy:prod
 
 摘要（細節以 ROADMAP 為準）：
 
-- 一套系統、多入口（LINE 圖文選單／Google 登入／訪客）
-- 管理員通知改走 Web Push ＋ Telegram，降低 LINE 200 則依賴
-- 同站官網供 Google 商家使用
-- 門市營運屬第二階段，仍掛同一後台
-- 獨立分支開發，驗完再合併上線
+- 一套系統、兩種入口：LINE 圖文選單，以及網頁訪客（名稱＋手機）。不做 Google 登入
+- 管理員通知：LINE（額度保護）＋ PWA Web Push。不做 Telegram。Web Push 已實機成功
+- 自訂網域 `https://jo-salon.jianyinlyu.com` 已上線；Google 商家訪客預約已測過
+- 取消預約在導覽與 `/my-bookings`。LINE 可登入後取消；同一瀏覽器的訪客也能取消；換裝置仍用專屬連結
+- `0.2.9`：電腦／平板／手機版面、較粗中文字、莫蘭迪配色、每個頁面的氛圍圖片
+- 尚未完成：Turnstile（先緩做）、SEO（sitemap／JSON-LD／llms.txt，可後補）、是否減少 LINE 自動通知
 
 ### 🐛 待修復
 
@@ -248,7 +259,7 @@ npm run deploy:prod
 
 ## 注意事項
 
-- **現行線上**：主要頁面附掛於 LINE 官方帳號（LIFF），設計以手機為主；改版後將同站支援網頁入口（見 `ROADMAP.md`）
+- **現行線上**：LINE 圖文選單（LIFF）與網頁訪客預約都已在 `https://jo-salon.jianyinlyu.com`；設計以手機為主（見 `ROADMAP.md`）
 - `liff.closeWindow()` → 關閉 LIFF 視窗，回到 LINE 對話視窗
 - LIFF App 需能取得 Access Token 與 Profile 權限
 - 後端需設定 `LINE_SESSION_SECRET`
@@ -262,7 +273,7 @@ DATABASE_URL=local.db
 LINE_SESSION_SECRET=請填一組足夠長的隨機字串
 LINE_CHANNEL_ACCESS_TOKEN=LINE Messaging API Channel Access Token
 LINE_NOTIFICATION_MONTHLY_LIMIT=200
-LINE_NOTIFICATION_ADMIN_URL=https://salon-booking-a01.pages.dev/admin
+LINE_NOTIFICATION_ADMIN_URL=https://jo-salon.jianyinlyu.com/admin
 ```
 
 - `LINE_SESSION_SECRET`：後端簽署 Session Cookie 用，不要和其他專案共用
@@ -421,7 +432,7 @@ npm run deploy:prod
 ```
 
 > ⚠️ `deploy:prod` 內部固定使用 `--branch salon-booking`。  
-> 若你改用其他 `wrangler pages deploy` 指令且省略這個參數，很可能只會部署到預覽環境，正式網域 `salon-booking-a01.pages.dev` 不會更新。
+> 若你改用其他 `wrangler pages deploy` 指令且省略這個參數，很可能只會部署到預覽環境，正式網域 `jo-salon.jianyinlyu.com`（以及 `salon-booking-1uu.pages.dev`）不會更新。
 
 ---
 

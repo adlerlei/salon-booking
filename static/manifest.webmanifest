@@ -5,8 +5,8 @@
 	"start_url": "/admin",
 	"scope": "/",
 	"display": "standalone",
-	"background_color": "#F9F8F6",
-	"theme_color": "#8F9E91",
+	"background_color": "#F3F1ED",
+	"theme_color": "#8E9A86",
 	"lang": "zh-TW",
 	"icons": [
 		{
