@@ -783,7 +783,7 @@
 </script>
 
 <svelte:head>
-	<title>管理後台 — Jo造型髮藝</title>
+	<title>管理後台 — JO造型髮藝</title>
 	<link rel="manifest" href="/manifest.webmanifest" />
 	<meta name="theme-color" content="#8e9a86" />
 	<meta name="apple-mobile-web-app-capable" content="yes" />
@@ -814,7 +814,7 @@
 					<h1
 						class="font-serif text-xl font-semibold tracking-[0.04em]"
 					>
-						Jo造型髮藝 預約管理
+						JO造型髮藝 預約管理
 					</h1>
 				</div>
 			</div>

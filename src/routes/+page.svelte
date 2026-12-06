@@ -439,7 +439,7 @@
 </script>
 
 <svelte:head>
-	<title>Jo造型髮藝 專屬預約</title>
+	<title>JO造型髮藝 專屬預約</title>
 </svelte:head>
 
 <div
@@ -452,7 +452,7 @@
 				<h1
 					class="font-serif text-xl font-semibold tracking-wide sm:text-2xl"
 				>
-					Jo造型髮藝 專屬預約
+					JO造型髮藝 專屬預約
 				</h1>
 			</div>
 

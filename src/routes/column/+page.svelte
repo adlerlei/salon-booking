@@ -17,8 +17,8 @@
 </script>
 
 <svelte:head>
-	<title>髮藝專欄 — Jo造型髮藝</title>
-	<meta name="description" content="Jo造型髮藝髮型保養與技術文章。" />
+	<title>髮藝專欄 — JO造型髮藝</title>
+	<meta name="description" content="JO造型髮藝髮型保養與技術文章。" />
 </svelte:head>
 
 <SitePage>

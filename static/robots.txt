@@ -1,3 +1,8 @@
-# allow crawling everything by default
 User-agent: *
-Disallow:
+Allow: /
+
+Disallow: /admin
+Disallow: /api/
+Disallow: /manage/
+
+Sitemap: https://jo-salon.jianyinlyu.com/sitemap.xml

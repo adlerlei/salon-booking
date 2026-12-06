@@ -12,8 +12,8 @@
 </script>
 
 <svelte:head>
-	<title>公告 — Jo造型髮藝</title>
-	<meta name="description" content="Jo造型髮藝最新公告。" />
+	<title>公告 — JO造型髮藝</title>
+	<meta name="description" content="JO造型髮藝最新公告。" />
 </svelte:head>
 
 <SitePage>

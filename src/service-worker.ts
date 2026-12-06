@@ -6,7 +6,7 @@
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
 sw.addEventListener('push', (event) => {
-	let title = 'Jo造型髮藝';
+	let title = 'JO造型髮藝';
 	let body = '有新的預約通知';
 	let url = '/admin';
 

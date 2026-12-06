@@ -21,6 +21,10 @@
 			a: '若超過預約時間 10 分鐘，預約將不予保留。如需更改時間，請先取消原預約再重新約。'
 		},
 		{
+			q: '店在哪裡？',
+			a: '新北市泰山區福興二街72號。'
+		},
+		{
 			q: '營業時間？',
 			a: '每日 11:00–21:00，週日公休。另有臨時公休時，預約日曆會標示。'
 		},
@@ -32,8 +36,8 @@
 </script>
 
 <svelte:head>
-	<title>常見問題｜Jo造型髮藝</title>
-	<meta name="description" content="Jo造型髮藝預約方式、遲到規定、營業時間與取消說明。" />
+	<title>常見問題｜JO造型髮藝</title>
+	<meta name="description" content="JO造型髮藝預約方式、遲到規定、營業時間與取消說明。" />
 </svelte:head>
 
 <SitePage current="faq">

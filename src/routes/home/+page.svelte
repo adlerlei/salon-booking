@@ -7,10 +7,10 @@
 </script>
 
 <svelte:head>
-	<title>Jo造型髮藝｜剪髮・染燙・護髮</title>
+	<title>JO造型髮藝｜新北泰山美髮沙龍</title>
 	<meta
 		name="description"
-		content="Jo造型髮藝提供剪髮、染燙、護髮與頭皮保養。可線上預約，營業時間 11:00–21:00（週日公休）。"
+		content="JO造型髮藝位於新北市泰山區福興二街72號，提供剪髮、染燙、護髮與頭皮保養。可線上預約，營業時間 11:00–21:00（週日公休）。"
 	/>
 </svelte:head>
 
@@ -23,7 +23,7 @@
 			class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[0.92fr_1.08fr] lg:px-8 lg:py-16"
 		>
 			<div>
-				<p class="text-xs tracking-[0.28em] text-[#8fa3b0] uppercase">Jo造型髮藝</p>
+				<p class="text-xs tracking-[0.28em] text-[#8fa3b0] uppercase">JO造型髮藝</p>
 				<h1
 					class="mt-4 max-w-xl font-serif text-4xl leading-tight tracking-wide md:text-5xl lg:text-6xl"
 				>
@@ -65,7 +65,8 @@
 				<div class="rounded-3xl border border-[#d5e0e8] bg-[#eef3f6]/90 p-6 shadow-sm">
 					<p class="text-xs tracking-[0.2em] text-[#6e8494] uppercase">營業時間</p>
 					<p class="mt-3 text-3xl font-medium">11:00 – 21:00</p>
-					<p class="mt-2 text-sm text-[#7c827e]">週日公休。臨時公休會標在預約日曆上。</p>
+					<p class="mt-2 text-sm text-[#7c827e]">新北市泰山區福興二街72號</p>
+					<p class="mt-1 text-sm text-[#7c827e]">週日公休。臨時公休會標在預約日曆上。</p>
 				</div>
 				<div class="rounded-3xl border border-[#e3d5c8] bg-[#f6f1eb]/95 p-6 shadow-sm">
 					<p class="text-xs tracking-[0.2em] text-[#a4846c] uppercase">遲到</p>

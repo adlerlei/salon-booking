@@ -166,7 +166,7 @@
 </script>
 
 <svelte:head>
-	<title>取消預約 | Jo造型髮藝</title>
+	<title>取消預約 | JO造型髮藝</title>
 </svelte:head>
 
 <SitePage current="cancel">

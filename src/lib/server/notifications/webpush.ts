@@ -101,7 +101,7 @@ export const notifyWebPushAboutNewBooking = async (
 	};
 
 	const notificationPayload = JSON.stringify({
-		title: 'Jo造型髮藝・新預約',
+		title: 'JO造型髮藝・新預約',
 		body: `${payload.customerName}／${payload.serviceType}`,
 		url: '/admin',
 		text: bodyText

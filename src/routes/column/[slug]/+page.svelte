@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import JsonLd from '$lib/components/JsonLd.svelte';
 	import PagePhoto from '$lib/components/PagePhoto.svelte';
 	import SitePage from '$lib/components/SitePage.svelte';
+	import { articleJsonLd } from '$lib/seo';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
@@ -20,6 +22,15 @@
 	<title>{data.article.title} — 髮藝專欄</title>
 	<meta name="description" content={data.article.excerpt} />
 </svelte:head>
+
+<JsonLd
+	data={articleJsonLd({
+		title: data.article.title,
+		excerpt: data.article.excerpt,
+		slug: data.article.slug,
+		publishedAt: data.article.publishedAt
+	})}
+/>
 
 <SitePage>
 	<main class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:py-14">

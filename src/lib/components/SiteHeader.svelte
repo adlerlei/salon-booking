@@ -26,7 +26,7 @@
 			href={resolve('/home')}
 			class="font-serif text-xl tracking-wide text-[#3a3f3e]"
 		>
-			Jo造型髮藝
+			JO造型髮藝
 		</a>
 
 		<button

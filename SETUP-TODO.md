@@ -49,12 +49,10 @@
   - `TURNSTILE_SECRET_KEY`
 - 要做時跟我說「Turnstile 好了」
 
-### 2. LINE 自動通知要不要減少（待決定）
+### 2. LINE 自動通知 — 維持現況
 
-- PWA 推播已可用，LINE 仍受每月額度保護
-- 現有 `LINE_CHANNEL_ACCESS_TOKEN` 可繼續用
+- 不減少 LINE 通知。新預約繼續走 LINE（每月額度保護）與 PWA 雙通道
 - 圖文選單不必改
-- 決定減少 LINE 自動通知時再跟我說
 
 ---
 

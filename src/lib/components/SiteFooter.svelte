@@ -7,8 +7,9 @@
 		class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8"
 	>
 		<div>
-			<p class="font-serif text-lg">Jo造型髮藝</p>
+			<p class="font-serif text-lg">JO造型髮藝</p>
 			<p class="mt-2 text-sm leading-relaxed text-[#7c827e]">
+				新北市泰山區福興二街72號<br />
 				營業時間 11:00–21:00，週日公休。超過預約時間 10 分鐘，預約不予保留。
 			</p>
 		</div>

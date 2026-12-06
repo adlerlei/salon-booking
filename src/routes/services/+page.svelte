@@ -6,8 +6,8 @@
 </script>
 
 <svelte:head>
-	<title>服務項目｜Jo造型髮藝</title>
-	<meta name="description" content="Jo造型髮藝剪髮、染燙、護髮與頭皮保養項目與預估時間。" />
+	<title>服務項目｜JO造型髮藝</title>
+	<meta name="description" content="JO造型髮藝剪髮、染燙、護髮與頭皮保養項目與預估時間。" />
 </svelte:head>
 
 <SitePage current="services">

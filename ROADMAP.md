@@ -1,6 +1,6 @@
-# Jo造型髮藝 — 改版任務與解法
+# JO造型髮藝 — 改版任務與解法
 
-版本對應：現行線上 `0.2.9`（與 `package.json` 相同）  
+版本對應：現行線上 `0.2.10`（與 `package.json` 相同）  
 分支：`main`／`develop`  
 正式網址：`https://jo-salon.jianyinlyu.com`（Pages 預設網址 `https://salon-booking-1uu.pages.dev` 仍可用）  
 原則：一套預約系統、兩種入口；LINE 圖文選單與熟客預約流程維持可用。
@@ -17,6 +17,7 @@
 ├── 入口 A：LINE 圖文選單 → LIFF（熟客預約已實機確認）
 ├── 入口 B：Google 商家／官網 → 訪客預約（名稱 + 手機；已實機確認）
 ├── 正式網域：https://jo-salon.jianyinlyu.com
+├── 店名：JO造型髮藝；地址：新北市泰山區福興二街72號
 ├── 共用：同一資料庫、同一時段池、防重複預約
 ├── 訪客取消：專屬管理／取消連結（已實機確認）
 ├── 取消預約：LINE 與同一瀏覽器的訪客都在「取消預約」/my-bookings；訪客跨裝置用專屬連結
@@ -29,7 +30,7 @@
 1. **不做** Google 登入  
 2. **不做** Telegram  
 3. 外部客人：**名稱 + 手機**寫入 DB；取消靠**專屬連結**  
-4. 管理員通知：**LINE + PWA** 雙通道  
+4. 管理員通知：**LINE + PWA** 雙通道，不減少 LINE 通知  
 5. 預約系統只有一套  
 6. 取消預約集中在 `/my-bookings`（圖文選單網址不變）。訪客若換裝置，仍用成功頁的專屬連結
 
@@ -75,7 +76,7 @@
 - [x] `/home`、`/services`、`/faq`
 - [x] 自訂網域 `https://jo-salon.jianyinlyu.com`
 - [x] Google 商家連結已填；訪客預約已實機確認正常
-- [ ] SEO／sitemap／JSON-LD／llms.txt（可後補）
+- [x] SEO／sitemap／JSON-LD／llms.txt
 
 ### D. 上線
 
@@ -88,8 +89,12 @@
 ## 尚未完成
 
 - [ ] Cloudflare Turnstile 金鑰（**先緩做**。未設時訪客預約跳過驗證）→ 見 [`SETUP-TODO.md`](./SETUP-TODO.md)
-- [ ] SEO／sitemap／JSON-LD／llms.txt（可後補）
-- [ ] PWA 已可穩定收新預約通知；再決定是否減少 LINE 自動通知
+
+## `0.2.10` 已完成
+
+- [x] SEO：`/sitemap.xml`、`/robots.txt`、HairSalon／Article JSON-LD、`/llms.txt`
+- [x] 店名 JO造型髮藝；地址新北市泰山區福興二街72號寫入搜尋資料、llms.txt、首頁、頁尾與常見問題
+- [x] LINE 自動通知維持不變，與 PWA 繼續雙通道
 
 ## `0.2.9` 已完成
 
@@ -122,5 +127,5 @@
 2. 訪客名稱必填＋`manageToken` 專屬取消頁  
 3. 成功頁顯示管理連結＋可選引導加 LINE  
 4. VAPID、遠端 migration、自訂網域、正式部署與實機確認（已完成）  
-5. 剩下：Turnstile（先緩做）、SEO（可後補）、是否減少 LINE 自動通知  
+5. 剩下：Turnstile（先緩做）。SEO、店名與地址已在 `0.2.10`。LINE 通知維持雙通道  
 6. 官網自適應、莫蘭迪配色、全站圖像與明確取消預約（`0.2.9`）
