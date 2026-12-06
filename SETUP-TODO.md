@@ -27,6 +27,7 @@
 - 已填並實機確認訪客預約正常
 - 網站：`https://jo-salon.jianyinlyu.com/home`
 - 預約：`https://jo-salon.jianyinlyu.com/`
+- 線上預訂若開到 `/book`：`https://jo-salon.jianyinlyu.com/book` 會轉到同一套預約頁
 
 ### LINE 熟客
 

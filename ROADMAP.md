@@ -91,6 +91,10 @@
 
 - [ ] Cloudflare Turnstile 金鑰（**先緩做**。未設時訪客預約跳過驗證）→ 見 [`SETUP-TODO.md`](./SETUP-TODO.md)
 
+## `0.2.11` 已完成
+
+- [x] Google 商家線上預訂 `/book` 轉到同一套預約頁 `/`（先前會 404）
+
 ## `0.2.10` 已完成
 
 - [x] SEO：`/sitemap.xml`、`/robots.txt`、HairSalon／Article JSON-LD、`/llms.txt`
@@ -128,5 +132,5 @@
 2. 訪客名稱必填＋`manageToken` 專屬取消頁  
 3. 成功頁顯示管理連結＋可選引導加 LINE  
 4. VAPID、遠端 migration、自訂網域、正式部署與實機確認（已完成）  
-5. 剩下：Turnstile（先緩做）。SEO、店名與地址已在 `0.2.10`。LINE 通知維持雙通道  
+5. 剩下：Turnstile（先緩做）。SEO、店名與地址在 `0.2.10`。Google `/book` 轉址在 `0.2.11`。LINE 通知維持雙通道  
 6. 官網自適應、莫蘭迪配色、全站圖像與明確取消預約（`0.2.9`）

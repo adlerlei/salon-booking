@@ -99,6 +99,8 @@ npm run deploy:prod
   `https://jo-salon.jianyinlyu.com/home`
 - **網頁訪客預約**（與 LINE 同一套）:
   `https://jo-salon.jianyinlyu.com/`
+- **Google 商家線上預訂**（轉到上面的預約頁）:
+  `https://jo-salon.jianyinlyu.com/book`
 - **管理員專屬後台 (需加入權限白名單)**:
   `https://jo-salon.jianyinlyu.com/admin`
 - **Pages 預設網址**（仍可用）:
@@ -241,6 +243,7 @@ npm run deploy:prod
 - 取消預約在導覽與 `/my-bookings`。LINE 可登入後取消；同一瀏覽器的訪客也能取消；換裝置仍用專屬連結
 - `0.2.9`：電腦／平板／手機版面、較粗中文字、莫蘭迪配色、每個頁面的氛圍圖片
 - `0.2.10`：SEO（sitemap、robots、JSON-LD、llms.txt）；店名 JO造型髮藝；地址新北市泰山區福興二街72號
+- `0.2.11`：Google 商家線上預訂 `/book` 轉到 `/`
 - 尚未完成：Turnstile（先緩做）
 - LINE 通知維持雙通道，不減少
 
