@@ -1,6 +1,6 @@
 # JO造型髮藝 — 改版任務與解法
 
-版本對應：現行線上 `0.2.10`（與 `package.json` 相同）  
+版本對應：現行線上 `0.2.11`（與 `package.json` 相同）  
 分支：`main`／`develop`  
 正式網址：`https://jo-salon.jianyinlyu.com`（Pages 預設網址 `https://salon-booking-1uu.pages.dev` 仍可用）  
 原則：一套預約系統、兩種入口；LINE 圖文選單與熟客預約流程維持可用。
@@ -16,6 +16,7 @@
 同一套預約系統
 ├── 入口 A：LINE 圖文選單 → LIFF（熟客預約已實機確認）
 ├── 入口 B：Google 商家／官網 → 訪客預約（名稱 + 手機；已實機確認）
+├── Google 線上預訂網址 `/book` 轉到同一套 `/`
 ├── 正式網域：https://jo-salon.jianyinlyu.com
 ├── 店名：JO造型髮藝；地址：新北市泰山區福興二街72號
 ├── 共用：同一資料庫、同一時段池、防重複預約
