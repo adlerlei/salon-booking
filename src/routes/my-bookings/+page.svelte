@@ -2,7 +2,6 @@
 	import { onMount } from 'svelte';
 	import { fade, slide, scale } from 'svelte/transition';
 	import { resolve } from '$app/paths';
-	import PagePhoto from '$lib/components/PagePhoto.svelte';
 	import SitePage from '$lib/components/SitePage.svelte';
 	import type { PageData } from './$types';
 
@@ -171,18 +170,14 @@
 
 <SitePage current="cancel">
 	<main class="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-		<PagePhoto
-			src="/images/salon-interior.jpg"
-			alt="安靜的沙龍座位，木椅、鼠尾草綠布與灰霧藍花瓶"
-		/>
-		<div class="mt-8 flex flex-wrap items-end justify-between gap-3">
+		<div class="flex flex-wrap items-end justify-between gap-3">
 			<div>
 				<h1
 					class="font-serif text-3xl font-semibold tracking-wide md:text-4xl"
 				>
 					取消預約
 				</h1>
-				<p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#7c827e]">
+				<p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#5C6368]">
 					{#if isGuest}
 						這是此瀏覽器的訪客預約。換了手機或電腦時，請改用預約成功頁的專屬連結。
 					{:else if profile || data.auth?.provider === 'line'}
@@ -199,7 +194,7 @@
 		{#if authMode === 'loading' || (loading && isAuthed)}
 			<div class="flex flex-col items-center justify-center py-20 text-gray-500">
 				<div
-					class="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[#8e9a86] border-t-transparent"
+					class="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[#3D6B54] border-t-transparent"
 				></div>
 				<p>載入中...</p>
 			</div>
@@ -210,36 +205,36 @@
 			</div>
 		{:else if !isAuthed}
 			<div class="mt-6 grid gap-4 md:grid-cols-2">
-				<section class="rounded-2xl border border-[#e3d5c8] bg-white p-6 shadow-sm">
+				<section class="rounded-2xl border border-[#D4CDC3] bg-white p-6 shadow-sm">
 					<h2 class="text-lg font-semibold">LINE 熟客</h2>
-					<p class="mt-2 text-sm leading-relaxed text-[#7c827e]">
+					<p class="mt-2 text-sm leading-relaxed text-[#5C6368]">
 						用官方帳號圖文選單的「我的預約」開啟，或在這裡用 LINE 登入。登入後就能取消即將到來的預約。
 					</p>
 					<button
 						type="button"
-						class="mt-4 rounded-xl bg-[#3a3f3e] px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
+						class="mt-4 rounded-xl bg-[#2B2D30] px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
 						onclick={loginWithLine}
 						disabled={!lineLiff}
 					>
 						{lineLiff ? '用 LINE 登入後取消' : '正在準備 LINE 登入…'}
 					</button>
 				</section>
-				<section class="rounded-2xl border border-[#e3d5c8] bg-white p-6 shadow-sm">
+				<section class="rounded-2xl border border-[#D4CDC3] bg-white p-6 shadow-sm">
 					<h2 class="text-lg font-semibold">網頁訪客</h2>
-					<p class="mt-2 text-sm leading-relaxed text-[#7c827e]">
+					<p class="mt-2 text-sm leading-relaxed text-[#5C6368]">
 						若還是當初預約的瀏覽器，重新整理後會列出預約。換了裝置時，請打開預約成功頁保存的專屬連結，連結裡就能取消。
 					</p>
-					<p class="mt-3 text-sm text-[#8a908c]">系統不會只用手機號碼把預約列出來。</p>
+					<p class="mt-3 text-sm text-[#6E747A]">系統不會只用手機號碼把預約列出來。</p>
 				</section>
 			</div>
 		{:else}
 			{#if cancelNotice}
 				<div
-					class="mb-4 rounded-2xl border border-[#d5e0d2] bg-[#e7ede4] px-4 py-3 text-sm text-[#5f6e58]"
+					class="mb-4 rounded-2xl border border-[#d5e0d2] bg-[#E7F3EC] px-4 py-3 text-sm text-[#5f6e58]"
 					transition:fade
 				>
 					<p>{cancelNotice}</p>
-					<a href={resolve('/')} class="mt-2 inline-flex text-sm font-medium text-[#3a3f3e] underline">
+					<a href={resolve('/')} class="mt-2 inline-flex text-sm font-medium text-[#2B2D30] underline">
 						重新預約
 					</a>
 				</div>
@@ -247,7 +242,7 @@
 
 			{#if upcomingBookings.length === 0 && pastBookings.length === 0}
 				<div
-					class="rounded-2xl border border-dashed border-[#e3d5c8] bg-white p-10 text-center text-[#7c827e]"
+					class="rounded-2xl border border-dashed border-[#D4CDC3] bg-white p-10 text-center text-[#5C6368]"
 				>
 					目前沒有預約紀錄
 				</div>
@@ -255,16 +250,16 @@
 
 			{#if upcomingBookings.length > 0}
 				<section class="mb-8" transition:fade>
-					<h2 class="text-sm font-semibold tracking-wide text-[#6e7c68]">即將到來</h2>
+					<h2 class="text-sm font-semibold tracking-wide text-[#3D6B54]">即將到來</h2>
 					<div class="mt-3 grid gap-3 lg:grid-cols-2">
 						{#each upcomingBookings as booking (booking.id)}
-							<div class="rounded-2xl border border-[#e3d5c8] bg-white p-5 shadow-sm" transition:slide>
+							<div class="rounded-2xl border border-[#D4CDC3] bg-white p-5 shadow-sm" transition:slide>
 								<h3 class="text-base font-medium">{booking.serviceType}</h3>
-								<p class="mt-1 text-sm text-[#7c827e]">
+								<p class="mt-1 text-sm text-[#5C6368]">
 									{formatDateTime(booking.appointmentDate)}
 								</p>
 								{#if booking.partySize > 1}
-									<p class="mt-1 text-xs text-[#949a96]">{booking.partySize} 人</p>
+									<p class="mt-1 text-xs text-[#6E747A]">{booking.partySize} 人</p>
 								{/if}
 								<button
 									type="button"
@@ -282,7 +277,7 @@
 
 			{#if pastBookings.length > 0}
 				<section class="space-y-3" transition:fade>
-					<h2 class="text-sm font-semibold tracking-wide text-[#6e7c68]">歷史／已取消</h2>
+					<h2 class="text-sm font-semibold tracking-wide text-[#3D6B54]">歷史／已取消</h2>
 					{#each pastBookings as booking (booking.id)}
 						<div class="rounded-2xl border border-[#e7ddd3] bg-[#fbf9f6] p-4" transition:slide>
 							<div class="flex items-start justify-between gap-3">
@@ -293,7 +288,7 @@
 									>
 										{booking.serviceType}
 									</h3>
-									<p class="mt-1 text-sm text-[#949a96]">
+									<p class="mt-1 text-sm text-[#6E747A]">
 										{formatDateTime(booking.appointmentDate)}
 									</p>
 								</div>
@@ -309,13 +304,13 @@
 			<div class="mt-8 grid gap-3 sm:max-w-xl sm:grid-cols-2">
 				<a
 					href={resolve('/')}
-					class="rounded-xl bg-[#3a3f3e] px-4 py-3 text-center text-sm font-medium text-white"
+					class="rounded-xl bg-[#2B2D30] px-4 py-3 text-center text-sm font-medium text-white"
 				>
 					前往預約
 				</a>
 				<a
 					href={resolve('/home')}
-					class="rounded-xl border border-[#e3d5c8] bg-white px-4 py-3 text-center text-sm font-medium text-[#3a3f3e]"
+					class="rounded-xl border border-[#D4CDC3] bg-white px-4 py-3 text-center text-sm font-medium text-[#2B2D30]"
 				>
 					回到官網首頁
 				</a>
@@ -342,14 +337,14 @@
 			tabindex="-1"
 		>
 			<h3 class="text-lg font-semibold">確認取消預約？</h3>
-			<p class="mt-2 text-sm text-[#7c827e]">
+			<p class="mt-2 text-sm text-[#5C6368]">
 				{appointmentToCancel.serviceType}<br />
 				{formatDateTime(appointmentToCancel.appointmentDate)}
 			</p>
 			<div class="mt-6 flex gap-3">
 				<button
 					type="button"
-					class="flex-1 rounded-xl border border-[#e3d5c8] px-4 py-3 text-sm"
+					class="flex-1 rounded-xl border border-[#D4CDC3] px-4 py-3 text-sm"
 					onclick={closeConfirmModal}
 					disabled={Boolean(cancellingId)}
 				>

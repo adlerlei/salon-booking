@@ -6,7 +6,7 @@
 	let { current = '', children }: { current?: string; children: Snippet } = $props();
 </script>
 
-<div class="flex min-h-screen flex-col bg-[#f3f1ed] text-[#3a3f3e]">
+<div class="salon-shell flex min-h-screen flex-col text-[#2B2D30]">
 	<SiteHeader {current} />
 	<div class="flex-1">{@render children()}</div>
 	<SiteFooter />

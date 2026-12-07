@@ -13,25 +13,25 @@
 	];
 
 	const linkClass = (key: string) => {
-		if (current === key) return 'bg-[#3a3f3e] text-white';
-		if (key === 'book') return 'bg-[#8e9a86] text-white hover:bg-[#748578]';
-		if (key === 'cancel') return 'text-[#8f5e52] hover:bg-[#e7eef2]';
-		return 'text-[#5c615e] hover:bg-[#e7eef2]';
+		if (current === key) return 'bg-[#2B2D30] text-white';
+		if (key === 'book') return 'bg-[#3D6B54] text-white hover:bg-[#325844]';
+		if (key === 'cancel') return 'text-[#A3565E] hover:bg-[#EEEAF6]';
+		return 'text-[#3F4348] hover:bg-[#EEEAF6]';
 	};
 </script>
 
-<header class="sticky top-0 z-30 border-b border-[#e3d5c8] bg-[#f3f1ed]/95 backdrop-blur">
+<header class="sticky top-0 z-30 border-b border-[#D4CDC3] bg-[#F9F7F3]/90 backdrop-blur">
 	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
 		<a
 			href={resolve('/home')}
-			class="font-serif text-xl tracking-wide text-[#3a3f3e]"
+			class="font-serif text-xl tracking-wide text-[#2B2D30]"
 		>
 			JO造型髮藝
 		</a>
 
 		<button
 			type="button"
-			class="inline-flex items-center rounded-full border border-[#e3d5c8] px-3 py-2 text-sm text-[#3a3f3e] md:hidden"
+			class="inline-flex items-center rounded-full border border-[#D4CDC3] px-3 py-2 text-sm text-[#2B2D30] md:hidden"
 			aria-expanded={open}
 			aria-controls="site-nav"
 			onclick={() => (open = !open)}
@@ -49,7 +49,7 @@
 	</div>
 
 	{#if open}
-		<nav class="border-t border-[#e3d5c8] px-4 py-3 md:hidden">
+		<nav class="border-t border-[#D4CDC3] px-4 py-3 md:hidden">
 			<div class="mx-auto grid max-w-6xl gap-2">
 				{#each links as link}
 					<a

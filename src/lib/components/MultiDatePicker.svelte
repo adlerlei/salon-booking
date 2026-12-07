@@ -111,7 +111,7 @@
 			onclick={prevMonth}
 			disabled={!canGoPrev}
 			aria-label="上個月"
-			class="rounded-lg p-1.5 text-[#5c615e] transition-colors hover:bg-[#f4efe8] disabled:opacity-30"
+			class="rounded-lg p-1.5 text-[#3F4348] transition-colors hover:bg-[#f4efe8] disabled:opacity-30"
 		>
 			<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -122,7 +122,7 @@
 			type="button"
 			onclick={nextMonth}
 			aria-label="下個月"
-			class="rounded-lg p-1.5 text-[#5c615e] transition-colors hover:bg-[#f4efe8]"
+			class="rounded-lg p-1.5 text-[#3F4348] transition-colors hover:bg-[#f4efe8]"
 		>
 			<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -131,7 +131,7 @@
 	</div>
 
 	<!-- weekday labels -->
-	<div class="mb-1 grid grid-cols-7 text-center text-xs font-medium text-[#949a96]">
+	<div class="mb-1 grid grid-cols-7 text-center text-xs font-medium text-[#6E747A]">
 		{#each WEEKDAY_LABELS as label}
 			<div class="py-1">{label}</div>
 		{/each}
@@ -150,9 +150,9 @@
 						onclick={() => toggle(day)}
 						class="relative flex h-9 w-full items-center justify-center rounded-lg text-sm transition-all
 							{isSelected(day)
-								? 'bg-[#8e9a86] font-semibold text-white shadow-sm'
+								? 'bg-[#3D6B54] font-semibold text-white shadow-sm'
 								: isToday(day)
-									? 'font-semibold text-[#8e9a86] ring-1 ring-[#8e9a86]/40'
+									? 'font-semibold text-[#3D6B54] ring-1 ring-[#3D6B54]/40'
 									: 'text-[#454a48] hover:bg-[#f4efe8]'}
 							disabled:cursor-not-allowed disabled:opacity-30"
 					>
@@ -166,8 +166,8 @@
 	<!-- selected count + clear -->
 	{#if selectedDates.length > 0}
 		<div class="mt-3 flex items-center justify-between" transition:slide={{ duration: 200 }}>
-			<span class="text-sm text-[#5c615e]">
-				已選 <strong class="text-[#8e9a86]">{selectedDates.length}</strong> 天
+			<span class="text-sm text-[#3F4348]">
+				已選 <strong class="text-[#3D6B54]">{selectedDates.length}</strong> 天
 			</span>
 			<button
 				type="button"

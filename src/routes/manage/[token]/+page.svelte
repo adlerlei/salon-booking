@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import PagePhoto from '$lib/components/PagePhoto.svelte';
 	import SitePage from '$lib/components/SitePage.svelte';
 	import type { ActionData, PageData } from './$types';
 
@@ -33,41 +32,37 @@
 
 <SitePage current="cancel">
 	<main class="mx-auto w-full max-w-xl px-4 py-10 sm:px-6 lg:max-w-2xl lg:py-16">
-		<PagePhoto
-			src="/images/salon-still.jpg"
-			alt="亞麻布上的剪刀、木梳與咖啡杯"
-		/>
-		<div class="mt-6 rounded-3xl border border-[#e3d5c8] bg-white p-6 shadow-sm sm:p-8">
-			<p class="text-xs tracking-[0.2em] text-[#8e9a86] uppercase">專屬取消連結</p>
+		<div class="rounded-3xl border border-[#D4CDC3] bg-white p-6 shadow-sm sm:p-8">
+			<p class="text-xs tracking-[0.2em] text-[#3D6B54] uppercase">專屬取消連結</p>
 			<h1 class="mt-2 font-serif text-3xl">
 				{isCancelled ? '預約已取消' : '取消這筆預約'}
 			</h1>
-			<p class="mt-2 text-sm text-[#7c827e]">
+			<p class="mt-2 text-sm text-[#5C6368]">
 				{isCancelled ? '此時段已釋出。' : '確認下面的預約無誤後，再按取消。'}
 			</p>
 
 			<div class="mt-6 space-y-3 text-sm sm:text-base">
 				<div class="flex justify-between gap-3">
-					<span class="text-[#8a908c]">顧客</span>
+					<span class="text-[#6E747A]">顧客</span>
 					<span class="font-medium">{booking.customerName}</span>
 				</div>
 				<div class="flex justify-between gap-3">
-					<span class="text-[#8a908c]">服務</span>
+					<span class="text-[#6E747A]">服務</span>
 					<span class="text-right font-medium">{booking.serviceType}</span>
 				</div>
 				<div class="flex justify-between gap-3">
-					<span class="text-[#8a908c]">時間</span>
+					<span class="text-[#6E747A]">時間</span>
 					<span class="text-right font-medium">{formatDateTime(booking.appointmentDate)}</span>
 				</div>
 				{#if booking.phone}
 					<div class="flex justify-between gap-3">
-						<span class="text-[#8a908c]">手機</span>
+						<span class="text-[#6E747A]">手機</span>
 						<span class="font-medium">{booking.phone}</span>
 					</div>
 				{/if}
 				{#if (booking.partySize ?? 1) > 1}
 					<div class="flex justify-between gap-3">
-						<span class="text-[#8a908c]">人數</span>
+						<span class="text-[#6E747A]">人數</span>
 						<span class="font-medium">{booking.partySize} 人</span>
 					</div>
 				{/if}
@@ -99,11 +94,11 @@
 							};
 						}}
 					>
-						<p class="text-sm font-medium text-[#8f5e52]">確定要取消這筆預約嗎？時段會立刻釋出。</p>
+						<p class="text-sm font-medium text-[#A3565E]">確定要取消這筆預約嗎？時段會立刻釋出。</p>
 						<div class="mt-4 grid gap-3 sm:grid-cols-2">
 							<button
 								type="button"
-								class="rounded-xl border border-[#e3d5c8] bg-white px-4 py-3 text-sm"
+								class="rounded-xl border border-[#D4CDC3] bg-white px-4 py-3 text-sm"
 								on:click={() => (confirming = false)}
 								disabled={cancelling}
 							>
@@ -120,12 +115,12 @@
 					</form>
 				{/if}
 			{:else}
-				<p class="mt-6 text-sm text-[#7c827e]">歡迎重新預約。</p>
+				<p class="mt-6 text-sm text-[#5C6368]">歡迎重新預約。</p>
 			{/if}
 
 			<a
 				href={resolve('/')}
-				class="mt-4 flex w-full items-center justify-center rounded-xl bg-[#8e9a86] px-4 py-3 text-sm font-medium text-white"
+				class="mt-4 flex w-full items-center justify-center rounded-xl bg-[#3D6B54] px-4 py-3 text-sm font-medium text-white"
 			>
 				回到預約頁
 			</a>

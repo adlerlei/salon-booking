@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import PagePhoto from '$lib/components/PagePhoto.svelte';
 	import SitePage from '$lib/components/SitePage.svelte';
 	import type { PageData } from './$types';
 
@@ -23,28 +22,23 @@
 
 <SitePage>
 	<main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-		<PagePhoto
-			src="/images/hair-texture.jpg"
-			alt="從後方整理深色髮絲，背景是暖色牆面"
-			tall
-		/>
-		<h1 class="mt-8 font-serif text-4xl">髮藝專欄</h1>
+		<h1 class="font-serif text-4xl">髮藝專欄</h1>
 		{#if data.articles.length > 0}
 			<div class="mt-6 grid gap-4 md:grid-cols-2">
 				{#each data.articles as article (article.id)}
 					<a
 						href={resolve(`/column/${article.slug}`)}
-						class="block rounded-2xl border border-[#e3d5c8] bg-white p-5 shadow-sm transition-colors hover:border-[#8e9a86]"
+						class="block rounded-2xl border border-[#D4CDC3] bg-white p-5 shadow-sm transition-colors hover:border-[#3D6B54]"
 					>
-						<p class="text-xs text-[#8e9a86]">{formatDate(article.publishedAt)}</p>
-						<h2 class="mt-2 text-xl font-semibold text-[#3a3f3e]">{article.title}</h2>
+						<p class="text-xs text-[#3D6B54]">{formatDate(article.publishedAt)}</p>
+						<h2 class="mt-2 text-xl font-semibold text-[#2B2D30]">{article.title}</h2>
 						<p class="mt-2 text-sm leading-7 text-[#6a706c]">{article.excerpt}</p>
 					</a>
 				{/each}
 			</div>
 		{:else}
 			<div
-				class="mt-6 rounded-2xl border border-dashed border-[#dcc9b8] bg-white/70 px-4 py-10 text-center text-sm text-[#7c827e]"
+				class="mt-6 rounded-2xl border border-dashed border-[#dcc9b8] bg-white/70 px-4 py-10 text-center text-sm text-[#5C6368]"
 			>
 				文章準備中
 			</div>

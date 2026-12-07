@@ -785,13 +785,13 @@
 <svelte:head>
 	<title>管理後台 — JO造型髮藝</title>
 	<link rel="manifest" href="/manifest.webmanifest" />
-	<meta name="theme-color" content="#8e9a86" />
+	<meta name="theme-color" content="#3D6B54" />
 	<meta name="apple-mobile-web-app-capable" content="yes" />
 	<meta name="apple-mobile-web-app-title" content="Jo預約管理" />
 </svelte:head>
 
 <div
-	class="min-h-screen bg-[linear-gradient(160deg,#efe8e0_0%,#e7ecee_52%,#f3f1ed_100%)] pb-20 text-[#3a3f3e] selection:bg-[#8e9a86] selection:text-white"
+	class="min-h-screen bg-[linear-gradient(160deg,#efe8e0_0%,#e7ecee_52%,#F9F7F3_100%)] pb-20 text-[#2B2D30] selection:bg-[#3D6B54] selection:text-white"
 >
 	<div
 		class="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top,_rgba(201,169,154,0.18),_transparent_58%)]"
@@ -801,12 +801,12 @@
 		<div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 md:px-8">
 			<div class="flex items-center gap-3">
 				<div
-					class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#8e9a86] text-base font-semibold text-white shadow-[0_12px_30px_rgba(142,154,134,0.22)]"
+					class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#3D6B54] text-base font-semibold text-white shadow-[0_12px_30px_rgba(142,154,134,0.22)]"
 				>
 					Jo
 				</div>
 				<div>
-					<p class="flex items-center gap-2 text-[11px] tracking-[0.28em] text-[#8a908c] uppercase">
+					<p class="flex items-center gap-2 text-[11px] tracking-[0.28em] text-[#6E747A] uppercase">
 						管理後台 <span class="text-[10px] tracking-normal text-[#a8aea9]"
 							>v{__APP_VERSION__}</span
 						>
@@ -831,7 +831,7 @@
 					<span
 						class={`h-2 w-2 shrink-0 rounded-full ${
 							authState === 'authorized'
-								? 'bg-[#8e9a86]'
+								? 'bg-[#3D6B54]'
 								: authState === 'forbidden'
 									? 'bg-[#b48478]'
 									: 'bg-[#c4b09f]'
@@ -846,13 +846,6 @@
 	</header>
 
 	<main class="relative mx-auto mt-6 max-w-6xl px-5 md:px-8">
-		<figure class="mb-6 overflow-hidden rounded-[28px]">
-			<img
-				src="/images/salon-interior.jpg"
-				alt="安靜的沙龍座位，木椅、鼠尾草綠布與灰霧藍花瓶"
-				class="h-32 w-full object-cover md:h-40"
-			/>
-		</figure>
 		{#if authState === 'needs-session' && loading}
 			<div
 				class="rounded-[32px] border border-white/60 bg-white/70 px-6 py-16 text-center shadow-[0_24px_60px_rgba(74,69,64,0.08)] backdrop-blur-xl"
@@ -862,15 +855,15 @@
 					class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#efe6dc]"
 				>
 					<div
-						class="h-7 w-7 animate-spin rounded-full border-[3px] border-[#8e9a86] border-t-transparent"
+						class="h-7 w-7 animate-spin rounded-full border-[3px] border-[#3D6B54] border-t-transparent"
 					></div>
 				</div>
 				<h2 class="text-xl font-semibold text-[#454a48]">正在驗證管理員身分</h2>
-				<p class="mx-auto mt-3 max-w-md text-sm leading-7 text-[#7c827e]">
+				<p class="mx-auto mt-3 max-w-md text-sm leading-7 text-[#5C6368]">
 					系統會先透過 LINE 完成身分同步，再進入管理後台。
 				</p>
 				{#if syncingSession}
-					<p class="mt-4 text-xs tracking-[0.2em] text-[#949a96]">SYNCING SESSION</p>
+					<p class="mt-4 text-xs tracking-[0.2em] text-[#6E747A]">SYNCING SESSION</p>
 				{/if}
 			</div>
 		{:else if authState === 'error' || (authState === 'needs-session' && error && !loading)}
@@ -880,13 +873,13 @@
 			>
 				<div class="mx-auto flex max-w-lg flex-col items-center text-center">
 					<h2 class="text-2xl font-semibold text-[#454a48]">後台暫時無法登入</h2>
-					<p class="mt-3 text-sm leading-7 text-[#7c827e]">{error}</p>
+					<p class="mt-3 text-sm leading-7 text-[#5C6368]">{error}</p>
 					<div class="mt-6 flex flex-wrap justify-center gap-3">
 						{#if authState === 'needs-session'}
 							<button
 								type="button"
 								onclick={retryLineLogin}
-								class="rounded-xl bg-[#8e9a86] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#748578]"
+								class="rounded-xl bg-[#3D6B54] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#325844]"
 							>
 								重新登入 LINE
 							</button>
@@ -894,7 +887,7 @@
 							<button
 								type="button"
 								onclick={() => window.location.reload()}
-								class="rounded-xl bg-[#8e9a86] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#748578]"
+								class="rounded-xl bg-[#3D6B54] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#325844]"
 							>
 								重新載入
 							</button>
@@ -926,12 +919,12 @@
 						</svg>
 					</div>
 					<h2 class="text-2xl font-semibold text-[#454a48]">這個帳號沒有管理員權限</h2>
-					<p class="mt-3 text-sm leading-7 text-[#7c827e]">
+					<p class="mt-3 text-sm leading-7 text-[#5C6368]">
 						如果你已經加入白名單，請確認目前使用的是同一個 LINE 帳號，再重新打開後台。
 					</p>
-					<div class="mt-6 rounded-2xl border border-[#ead9c8] bg-[#f6f1eb] px-4 py-3 text-left">
-						<p class="text-[11px] tracking-[0.24em] text-[#949a96] uppercase">LINE User ID</p>
-						<p class="mt-1 font-mono text-sm break-all text-[#5c615e]">{data.lineUserId}</p>
+					<div class="mt-6 rounded-2xl border border-[#ead9c8] bg-[#F8EFE4] px-4 py-3 text-left">
+						<p class="text-[11px] tracking-[0.24em] text-[#6E747A] uppercase">LINE User ID</p>
+						<p class="mt-1 font-mono text-sm break-all text-[#3F4348]">{data.lineUserId}</p>
 					</div>
 				</div>
 			</div>
@@ -957,8 +950,8 @@
 						type="button"
 						class={`shrink-0 rounded-full px-4 py-2 text-sm font-medium shadow-sm transition-colors ${
 							activeTab === 'agenda'
-								? 'bg-[#8e9a86] text-white'
-								: 'border border-[#e0d0c2] bg-white/82 text-[#5c615e]'
+								? 'bg-[#3D6B54] text-white'
+								: 'border border-[#e0d0c2] bg-white/82 text-[#3F4348]'
 						}`}
 						onclick={() => (activeTab = 'agenda')}
 					>
@@ -968,8 +961,8 @@
 						type="button"
 						class={`shrink-0 rounded-full px-4 py-2 text-sm font-medium shadow-sm transition-colors ${
 							activeTab === 'stats'
-								? 'bg-[#8e9a86] text-white'
-								: 'border border-[#e0d0c2] bg-white/82 text-[#5c615e]'
+								? 'bg-[#3D6B54] text-white'
+								: 'border border-[#e0d0c2] bg-white/82 text-[#3F4348]'
 						}`}
 						onclick={() => (activeTab = 'stats')}
 					>
@@ -979,8 +972,8 @@
 						type="button"
 						class={`shrink-0 rounded-full px-4 py-2 text-sm font-medium shadow-sm transition-colors ${
 							activeTab === 'closures'
-								? 'bg-[#8e9a86] text-white'
-								: 'border border-[#e0d0c2] bg-white/82 text-[#5c615e]'
+								? 'bg-[#3D6B54] text-white'
+								: 'border border-[#e0d0c2] bg-white/82 text-[#3F4348]'
 						}`}
 						onclick={() => (activeTab = 'closures')}
 					>
@@ -990,8 +983,8 @@
 						type="button"
 						class={`shrink-0 rounded-full px-4 py-2 text-sm font-medium shadow-sm transition-colors ${
 							activeTab === 'content'
-								? 'bg-[#8e9a86] text-white'
-								: 'border border-[#e0d0c2] bg-white/82 text-[#5c615e]'
+								? 'bg-[#3D6B54] text-white'
+								: 'border border-[#e0d0c2] bg-white/82 text-[#3F4348]'
 						}`}
 						onclick={() => (activeTab = 'content')}
 					>
@@ -1001,7 +994,7 @@
 
 				{#if error}
 					<div
-						class="mt-4 rounded-[22px] border border-[#e4d3c6] bg-white/82 px-4 py-3 text-sm text-[#8f5e52] shadow-sm"
+						class="mt-4 rounded-[22px] border border-[#e4d3c6] bg-white/82 px-4 py-3 text-sm text-[#A3565E] shadow-sm"
 						in:fade
 					>
 						{error}
@@ -1012,9 +1005,9 @@
 					<div
 						class="mt-4 flex flex-col gap-2 rounded-[22px] border border-[#ead9c8] bg-white/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
 					>
-						<div class="text-sm text-[#5c615e]">
+						<div class="text-sm text-[#3F4348]">
 							<p class="font-medium">新預約通知</p>
-							<p class="mt-0.5 text-xs text-[#8a908c]">
+							<p class="mt-0.5 text-xs text-[#6E747A]">
 								{#if pushHint}
 									{pushHint}
 								{:else}
@@ -1024,21 +1017,21 @@
 							{#if pushStatus}
 								<p
 									class="mt-1 text-xs {pushStatus.startsWith('已')
-										? 'text-[#6e7c68]'
-										: 'text-[#8f5e52]'}"
+										? 'text-[#3D6B54]'
+										: 'text-[#A3565E]'}"
 								>
 									{pushStatus}
 								</p>
 							{/if}
 							{#if !canUseWebPush && !isStandalonePwa}
-								<p class="mt-1 text-[11px] leading-relaxed text-[#8a908c]">
+								<p class="mt-1 text-[11px] leading-relaxed text-[#6E747A]">
 									網址：https://salon-booking-1uu.pages.dev/admin
 								</p>
 							{/if}
 						</div>
 						<button
 							type="button"
-							class="shrink-0 rounded-full bg-[#3a3f3e] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+							class="shrink-0 rounded-full bg-[#2B2D30] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
 							onclick={enableWebPush}
 							disabled={pushBusy}
 						>
@@ -1061,23 +1054,23 @@
 									<!-- Date column -->
 									<div class="w-14 shrink-0 text-center">
 										{#if isToday(group.records[0].appointmentDate)}
-											<p class="text-xs font-semibold tracking-wider text-[#8e9a86]">今天</p>
-											<p class="text-2xl leading-tight font-bold text-[#3a3f3e]">
+											<p class="text-xs font-semibold tracking-wider text-[#3D6B54]">今天</p>
+											<p class="text-2xl leading-tight font-bold text-[#2B2D30]">
 												{group.date.split('/')[1] || group.date}
 											</p>
-											<p class="text-xs text-[#8e9a86]">{group.weekday}</p>
+											<p class="text-xs text-[#3D6B54]">{group.weekday}</p>
 										{:else if isTomorrow(group.records[0].appointmentDate)}
-											<p class="text-xs font-semibold tracking-wider text-[#949a96]">明天</p>
+											<p class="text-xs font-semibold tracking-wider text-[#6E747A]">明天</p>
 											<p class="text-2xl leading-tight font-bold text-[#454a48]">
 												{group.date.split('/')[1] || group.date}
 											</p>
-											<p class="text-xs text-[#949a96]">{group.weekday}</p>
+											<p class="text-xs text-[#6E747A]">{group.weekday}</p>
 										{:else}
-											<p class="text-xs text-[#949a96]">{group.date.split('/')[0]}月</p>
+											<p class="text-xs text-[#6E747A]">{group.date.split('/')[0]}月</p>
 											<p class="text-2xl leading-tight font-bold text-[#454a48]">
 												{group.date.split('/')[1] || group.date}
 											</p>
-											<p class="text-xs text-[#949a96]">{group.weekday}</p>
+											<p class="text-xs text-[#6E747A]">{group.weekday}</p>
 										{/if}
 									</div>
 
@@ -1091,10 +1084,10 @@
 											>
 												<!-- Time -->
 												<div class="shrink-0 text-center">
-													<p class="text-base font-semibold text-[#3a3f3e]">
+													<p class="text-base font-semibold text-[#2B2D30]">
 														{formatTime(record.appointmentDate)}
 													</p>
-													<p class="text-xs text-[#949a96]">
+													<p class="text-xs text-[#6E747A]">
 														→{getEndTime(record.appointmentDate, record.durationMinutes)}
 													</p>
 												</div>
@@ -1107,37 +1100,37 @@
 														</p>
 														{#if (record.partySize ?? 1) > 1}
 															<span
-																class="rounded-full bg-[#8e9a86]/15 px-2 py-0.5 text-xs font-medium text-[#6e7c68]"
+																class="rounded-full bg-[#3D6B54]/15 px-2 py-0.5 text-xs font-medium text-[#3D6B54]"
 															>
 																{record.partySize}人
 															</span>
 														{/if}
 														{#if record.source === 'guest'}
 															<span
-																class="rounded-full bg-[#e7eef2] px-2 py-0.5 text-[10px] font-medium text-[#6a706c]"
+																class="rounded-full bg-[#EEEAF6] px-2 py-0.5 text-[10px] font-medium text-[#6a706c]"
 															>
 																訪客
 															</span>
 														{/if}
 														{#if record.phone}
-															<span class="text-[10px] text-[#949a96]">{record.phone}</span>
+															<span class="text-[10px] text-[#6E747A]">{record.phone}</span>
 														{/if}
 													</div>
 
 													{#if serviceItems && serviceItems.length > 1}
 														<div class="mt-1 space-y-0.5">
 															{#each serviceItems as item}
-																<p class="text-xs text-[#7c827e]">• {item.service}</p>
+																<p class="text-xs text-[#5C6368]">• {item.service}</p>
 															{/each}
 														</div>
 													{:else}
-														<p class="mt-0.5 text-xs text-[#7c827e]">{record.serviceType}</p>
+														<p class="mt-0.5 text-xs text-[#5C6368]">{record.serviceType}</p>
 													{/if}
 												</div>
 
 												<!-- Duration -->
 												<div class="shrink-0 text-right">
-													<p class="text-xs text-[#949a96]">{record.durationMinutes} 分</p>
+													<p class="text-xs text-[#6E747A]">{record.durationMinutes} 分</p>
 												</div>
 											</div>
 										{/each}
@@ -1147,7 +1140,7 @@
 						</div>
 					{:else}
 						<div
-							class="rounded-[24px] border border-dashed border-[#dcc9b8] bg-[#f7f3ee]/80 px-5 py-12 text-center text-[#7c827e]"
+							class="rounded-[24px] border border-dashed border-[#dcc9b8] bg-[#f7f3ee]/80 px-5 py-12 text-center text-[#5C6368]"
 						>
 							目前沒有待服務的預約
 						</div>
@@ -1163,36 +1156,36 @@
 					{#if stats}
 						<div class="mt-4 grid gap-3 lg:grid-cols-3">
 							<div class="rounded-[22px] border border-[#e0d0c2] bg-white/82 p-4 shadow-sm">
-								<p class="text-[11px] tracking-[0.22em] text-[#949a96] uppercase">
+								<p class="text-[11px] tracking-[0.22em] text-[#6E747A] uppercase">
 									{stats.day.label}
 								</p>
 								<p class="mt-2 text-2xl font-semibold text-[#454a48]">{stats.day.visitorCount}</p>
-								<p class="mt-3 text-sm text-[#7c827e]">
+								<p class="mt-3 text-sm text-[#5C6368]">
 									{formatServiceSummary(stats.day.serviceStats)}
 								</p>
 							</div>
 							<div class="rounded-[22px] border border-[#eadfd4] bg-[#fbf8f4]/85 p-4 shadow-sm">
-								<p class="text-[11px] tracking-[0.22em] text-[#949a96] uppercase">
+								<p class="text-[11px] tracking-[0.22em] text-[#6E747A] uppercase">
 									{stats.week.label}
 								</p>
 								<p class="mt-2 text-2xl font-semibold text-[#454a48]">{stats.week.visitorCount}</p>
-								<p class="mt-3 text-sm text-[#7c827e]">
+								<p class="mt-3 text-sm text-[#5C6368]">
 									{formatServiceSummary(stats.week.serviceStats)}
 								</p>
 							</div>
 							<div class="rounded-[22px] border border-[#eadfd4] bg-[#fbf8f4]/85 p-4 shadow-sm">
-								<p class="text-[11px] tracking-[0.22em] text-[#949a96] uppercase">
+								<p class="text-[11px] tracking-[0.22em] text-[#6E747A] uppercase">
 									{stats.month.label}
 								</p>
 								<p class="mt-2 text-2xl font-semibold text-[#454a48]">{stats.month.visitorCount}</p>
-								<p class="mt-3 text-sm text-[#7c827e]">
+								<p class="mt-3 text-sm text-[#5C6368]">
 									{formatServiceSummary(stats.month.serviceStats)}
 								</p>
 							</div>
 						</div>
 					{:else}
 						<div
-							class="mt-4 rounded-[24px] border border-dashed border-[#dcc9b8] bg-white/65 p-6 text-center text-[#7c827e]"
+							class="mt-4 rounded-[24px] border border-dashed border-[#dcc9b8] bg-white/65 p-6 text-center text-[#5C6368]"
 						>
 							統計資料整理中
 						</div>
@@ -1208,18 +1201,18 @@
 
 					<div class="mt-4 space-y-4">
 						<div>
-							<span class="text-sm font-medium text-[#5c615e]">選擇日期（可複選）</span>
+							<span class="text-sm font-medium text-[#3F4348]">選擇日期（可複選）</span>
 							<div class="mt-1">
 								<MultiDatePicker bind:selectedDates={closureDates} min={todayStr} />
 							</div>
 						</div>
 
 						<div>
-							<label class="flex items-center gap-3 text-sm font-medium text-[#5c615e]">
+							<label class="flex items-center gap-3 text-sm font-medium text-[#3F4348]">
 								<input
 									type="checkbox"
 									bind:checked={closureIsFullDay}
-									class="h-4 w-4 rounded accent-[#8e9a86]"
+									class="h-4 w-4 rounded accent-[#3D6B54]"
 								/>
 								整天公休
 							</label>
@@ -1228,10 +1221,10 @@
 						{#if !closureIsFullDay}
 							<div class="grid grid-cols-2 gap-3" in:slide={{ duration: 200 }}>
 								<label class="block">
-									<span class="text-sm font-medium text-[#5c615e]">開始時間</span>
+									<span class="text-sm font-medium text-[#3F4348]">開始時間</span>
 									<select
 										bind:value={closureStartTime}
-										class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#3a3f3e] focus:border-[#8e9a86] focus:outline-none"
+										class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#2B2D30] focus:border-[#3D6B54] focus:outline-none"
 									>
 										{#each businessHours.filter((t) => t < closureEndTime) as t}
 											<option value={t}>{formatTime12h(t)}</option>
@@ -1239,10 +1232,10 @@
 									</select>
 								</label>
 								<label class="block">
-									<span class="text-sm font-medium text-[#5c615e]">結束時間</span>
+									<span class="text-sm font-medium text-[#3F4348]">結束時間</span>
 									<select
 										bind:value={closureEndTime}
-										class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#3a3f3e] focus:border-[#8e9a86] focus:outline-none"
+										class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#2B2D30] focus:border-[#3D6B54] focus:outline-none"
 									>
 										{#each businessHours.filter((t) => t > closureStartTime) as t}
 											<option value={t}>{formatTime12h(t)}</option>
@@ -1253,12 +1246,12 @@
 						{/if}
 
 						<label class="block">
-							<span class="text-sm font-medium text-[#5c615e]">原因（選填，客人可見）</span>
+							<span class="text-sm font-medium text-[#3F4348]">原因（選填，客人可見）</span>
 							<input
 								type="text"
 								bind:value={closureReason}
 								placeholder="例如：老闆出國、店面整修"
-								class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#3a3f3e] placeholder:text-[#c4b09f] focus:border-[#8e9a86] focus:outline-none"
+								class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#2B2D30] placeholder:text-[#c4b09f] focus:border-[#3D6B54] focus:outline-none"
 							/>
 						</label>
 
@@ -1270,7 +1263,7 @@
 							type="button"
 							onclick={addClosure}
 							disabled={closureSubmitting || closureDates.length === 0}
-							class="w-full rounded-xl bg-[#8e9a86] px-6 py-3 font-medium text-white shadow-sm transition-all hover:bg-[#748578] disabled:cursor-not-allowed disabled:opacity-50"
+							class="w-full rounded-xl bg-[#3D6B54] px-6 py-3 font-medium text-white shadow-sm transition-all hover:bg-[#325844] disabled:cursor-not-allowed disabled:opacity-50"
 						>
 							{closureSubmitting
 								? '新增中...'
@@ -1298,7 +1291,7 @@
 										<p class="text-sm font-semibold text-[#454a48]">
 											{closure.date}
 											{#if closure.startTime && closure.endTime}
-												<span class="font-normal text-[#7c827e]"
+												<span class="font-normal text-[#5C6368]"
 													>{formatTime12h(closure.startTime)}～{formatTime12h(
 														closure.endTime
 													)}</span
@@ -1308,7 +1301,7 @@
 											{/if}
 										</p>
 										{#if closure.reason}
-											<p class="mt-1 text-xs text-[#7c827e]">{closure.reason}</p>
+											<p class="mt-1 text-xs text-[#5C6368]">{closure.reason}</p>
 										{/if}
 									</div>
 									<button
@@ -1323,7 +1316,7 @@
 						</div>
 					{:else}
 						<div
-							class="mt-4 rounded-[22px] border border-dashed border-[#dcc9b8] bg-white/65 px-4 py-8 text-center text-[#7c827e]"
+							class="mt-4 rounded-[22px] border border-dashed border-[#dcc9b8] bg-white/65 px-4 py-8 text-center text-[#5C6368]"
 						>
 							目前沒有設定公休
 						</div>
@@ -1331,14 +1324,14 @@
 
 					{#if pastClosures.length > 0}
 						<div class="mt-6">
-							<p class="text-sm font-medium text-[#949a96]">已過期</p>
+							<p class="text-sm font-medium text-[#6E747A]">已過期</p>
 							<div class="mt-2 space-y-2">
 								{#each pastClosures as closure (closure.id)}
 									<div
-										class="flex items-center justify-between rounded-xl border border-[#eadfd4] bg-[#f6f1eb]/60 px-4 py-3 opacity-60"
+										class="flex items-center justify-between rounded-xl border border-[#eadfd4] bg-[#F8EFE4]/60 px-4 py-3 opacity-60"
 									>
 										<div>
-											<p class="text-sm text-[#7c827e]">
+											<p class="text-sm text-[#5C6368]">
 												{closure.date}
 												{#if closure.startTime && closure.endTime}
 													{formatTime12h(closure.startTime)}～{formatTime12h(closure.endTime)}
@@ -1347,7 +1340,7 @@
 												{/if}
 											</p>
 											{#if closure.reason}
-												<p class="text-xs text-[#949a96]">{closure.reason}</p>
+												<p class="text-xs text-[#6E747A]">{closure.reason}</p>
 											{/if}
 										</div>
 										<button
@@ -1374,7 +1367,7 @@
 							<button
 								type="button"
 								class={`rounded-full px-3 py-1.5 text-sm font-medium ${
-									contentMode === 'announcements' ? 'bg-[#8e9a86] text-white' : 'text-[#5c615e]'
+									contentMode === 'announcements' ? 'bg-[#3D6B54] text-white' : 'text-[#3F4348]'
 								}`}
 								onclick={() => (contentMode = 'announcements')}
 							>
@@ -1383,7 +1376,7 @@
 							<button
 								type="button"
 								class={`rounded-full px-3 py-1.5 text-sm font-medium ${
-									contentMode === 'articles' ? 'bg-[#8e9a86] text-white' : 'text-[#5c615e]'
+									contentMode === 'articles' ? 'bg-[#3D6B54] text-white' : 'text-[#3F4348]'
 								}`}
 								onclick={() => (contentMode = 'articles')}
 							>
@@ -1408,11 +1401,11 @@
 								</h3>
 								<div class="mt-4 space-y-3">
 									<label class="block">
-										<span class="text-sm font-medium text-[#5c615e]">內容</span>
+										<span class="text-sm font-medium text-[#3F4348]">內容</span>
 										<textarea
 											bind:value={announcementContent}
 											rows="5"
-											class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#3a3f3e] focus:border-[#8e9a86] focus:outline-none"
+											class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#2B2D30] focus:border-[#3D6B54] focus:outline-none"
 										></textarea>
 									</label>
 									<div class="flex gap-2">
@@ -1420,7 +1413,7 @@
 											type="button"
 											onclick={saveAnnouncement}
 											disabled={contentSubmitting}
-											class="flex-1 rounded-xl bg-[#8e9a86] px-6 py-3 font-medium text-white shadow-sm transition-all hover:bg-[#748578] disabled:opacity-50"
+											class="flex-1 rounded-xl bg-[#3D6B54] px-6 py-3 font-medium text-white shadow-sm transition-all hover:bg-[#325844] disabled:opacity-50"
 										>
 											{contentSubmitting
 												? '發布中...'
@@ -1432,7 +1425,7 @@
 											<button
 												type="button"
 												onclick={resetAnnouncementForm}
-												class="rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 font-medium text-[#5c615e]"
+												class="rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 font-medium text-[#3F4348]"
 											>
 												取消
 											</button>
@@ -1454,7 +1447,7 @@
 												<button
 													type="button"
 													onclick={() => editAnnouncement(item)}
-													class="rounded-lg border border-[#e0d0c2] px-3 py-1.5 text-xs text-[#5c615e]"
+													class="rounded-lg border border-[#e0d0c2] px-3 py-1.5 text-xs text-[#3F4348]"
 													>編輯</button
 												>
 												<button
@@ -1468,7 +1461,7 @@
 									</div>
 								{:else}
 									<div
-										class="rounded-[22px] border border-dashed border-[#dcc9b8] bg-white/65 px-4 py-8 text-center text-[#7c827e]"
+										class="rounded-[22px] border border-dashed border-[#dcc9b8] bg-white/65 px-4 py-8 text-center text-[#5C6368]"
 									>
 										目前沒有公告
 									</div>
@@ -1483,27 +1476,27 @@
 								</h3>
 								<div class="mt-4 space-y-3">
 									<label class="block">
-										<span class="text-sm font-medium text-[#5c615e]">標題</span>
+										<span class="text-sm font-medium text-[#3F4348]">標題</span>
 										<input
 											type="text"
 											bind:value={articleTitle}
-											class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#3a3f3e] focus:border-[#8e9a86] focus:outline-none"
+											class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#2B2D30] focus:border-[#3D6B54] focus:outline-none"
 										/>
 									</label>
 									<label class="block">
-										<span class="text-sm font-medium text-[#5c615e]">摘要</span>
+										<span class="text-sm font-medium text-[#3F4348]">摘要</span>
 										<textarea
 											bind:value={articleExcerpt}
 											rows="3"
-											class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#3a3f3e] focus:border-[#8e9a86] focus:outline-none"
+											class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#2B2D30] focus:border-[#3D6B54] focus:outline-none"
 										></textarea>
 									</label>
 									<label class="block">
-										<span class="text-sm font-medium text-[#5c615e]">內文</span>
+										<span class="text-sm font-medium text-[#3F4348]">內文</span>
 										<textarea
 											bind:value={articleContent}
 											rows="8"
-											class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#3a3f3e] focus:border-[#8e9a86] focus:outline-none"
+											class="mt-1 w-full rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 text-[#2B2D30] focus:border-[#3D6B54] focus:outline-none"
 										></textarea>
 									</label>
 									<div class="flex gap-2">
@@ -1511,7 +1504,7 @@
 											type="button"
 											onclick={saveArticle}
 											disabled={contentSubmitting}
-											class="flex-1 rounded-xl bg-[#8e9a86] px-6 py-3 font-medium text-white shadow-sm transition-all hover:bg-[#748578] disabled:opacity-50"
+											class="flex-1 rounded-xl bg-[#3D6B54] px-6 py-3 font-medium text-white shadow-sm transition-all hover:bg-[#325844] disabled:opacity-50"
 										>
 											{contentSubmitting ? '發布中...' : articleEditingId ? '更新文章' : '發布文章'}
 										</button>
@@ -1519,7 +1512,7 @@
 											<button
 												type="button"
 												onclick={resetArticleForm}
-												class="rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 font-medium text-[#5c615e]"
+												class="rounded-xl border border-[#e0d0c2] bg-white px-4 py-3 font-medium text-[#3F4348]"
 											>
 												取消
 											</button>
@@ -1534,13 +1527,13 @@
 										<div class="flex items-start justify-between gap-3">
 											<div class="min-w-0">
 												<p class="font-semibold text-[#454a48]">{item.title}</p>
-												<p class="mt-1 text-sm text-[#7c827e]">{item.excerpt}</p>
+												<p class="mt-1 text-sm text-[#5C6368]">{item.excerpt}</p>
 											</div>
 											<div class="flex shrink-0 gap-2">
 												<button
 													type="button"
 													onclick={() => editArticle(item)}
-													class="rounded-lg border border-[#e0d0c2] px-3 py-1.5 text-xs text-[#5c615e]"
+													class="rounded-lg border border-[#e0d0c2] px-3 py-1.5 text-xs text-[#3F4348]"
 													>編輯</button
 												>
 												<button
@@ -1554,7 +1547,7 @@
 									</div>
 								{:else}
 									<div
-										class="rounded-[22px] border border-dashed border-[#dcc9b8] bg-white/65 px-4 py-8 text-center text-[#7c827e]"
+										class="rounded-[22px] border border-dashed border-[#dcc9b8] bg-white/65 px-4 py-8 text-center text-[#5C6368]"
 									>
 										目前沒有文章
 									</div>
@@ -1573,11 +1566,11 @@
 					class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#efe6dc]"
 				>
 					<div
-						class="h-7 w-7 animate-spin rounded-full border-[3px] border-[#8e9a86] border-t-transparent"
+						class="h-7 w-7 animate-spin rounded-full border-[3px] border-[#3D6B54] border-t-transparent"
 					></div>
 				</div>
 				<h2 class="text-xl font-semibold text-[#454a48]">正在確認管理員權限</h2>
-				<p class="mx-auto mt-3 max-w-md text-sm leading-7 text-[#7c827e]">
+				<p class="mx-auto mt-3 max-w-md text-sm leading-7 text-[#5C6368]">
 					在確認完成前，後台資料不會顯示。
 				</p>
 			</div>

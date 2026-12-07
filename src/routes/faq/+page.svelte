@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import PagePhoto from '$lib/components/PagePhoto.svelte';
 	import SitePage from '$lib/components/SitePage.svelte';
 
 	const faqs = [
@@ -44,18 +43,16 @@
 	<main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
 		<div class="grid items-center gap-6 lg:grid-cols-[1fr_0.8fr]">
 			<h1 class="font-serif text-4xl tracking-wide">常見問題</h1>
-			<PagePhoto
-				src="/images/salon-still.jpg"
-				alt="亞麻布上的剪刀、木梳與咖啡杯"
-				tall
-			/>
+			<figure class="overflow-hidden rounded-3xl bg-white shadow-sm">
+				<img src="/images/mascot-faq.jpg" alt="黏土公仔抱著圓靠墊" class="aspect-square w-full object-cover" />
+			</figure>
 		</div>
 
 		<div class="mt-8 grid gap-4 lg:grid-cols-2">
 			{#each faqs as item}
-				<details class="rounded-2xl border border-[#e3d5c8] bg-white px-5 py-4">
+				<details class="rounded-2xl border border-[#D4CDC3] bg-white px-5 py-4">
 					<summary class="cursor-pointer list-none text-base font-medium">{item.q}</summary>
-					<p class="mt-3 text-sm leading-relaxed text-[#5c615e] md:text-base">{item.a}</p>
+					<p class="mt-3 text-sm leading-relaxed text-[#3F4348] md:text-base">{item.a}</p>
 				</details>
 			{/each}
 		</div>
@@ -63,13 +60,13 @@
 		<div class="mt-8 flex flex-wrap gap-3">
 			<a
 				href={resolve('/')}
-				class="inline-flex rounded-full bg-[#3a3f3e] px-6 py-3 text-sm font-medium text-white"
+				class="inline-flex rounded-full bg-[#2B2D30] px-6 py-3 text-sm font-medium text-white"
 			>
 				立即預約
 			</a>
 			<a
 				href={resolve('/my-bookings')}
-				class="inline-flex rounded-full border border-[#e3d5c8] bg-white px-6 py-3 text-sm font-medium"
+				class="inline-flex rounded-full border border-[#D4CDC3] bg-white px-6 py-3 text-sm font-medium"
 			>
 				取消預約
 			</a>
