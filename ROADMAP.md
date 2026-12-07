@@ -1,6 +1,6 @@
 # JO造型髮藝 — 改版任務與解法
 
-版本對應：現行線上 `0.2.12`（與 `package.json` 相同）  
+版本對應：現行線上 `0.2.13`（與 `package.json` 相同）  
 分支：`main`／`develop`  
 正式網址：`https://jo-salon.jianyinlyu.com`（Pages 預設網址 `https://salon-booking-1uu.pages.dev` 仍可用）  
 原則：一套預約系統、兩種入口；LINE 圖文選單與熟客預約流程維持可用。
@@ -90,6 +90,10 @@
 ## 尚未完成
 
 （目前無）
+
+## `0.2.13` 已完成
+
+- [x] 網站圖示改為黑灰底的 JO，分頁、主畫面與推播不再使用 Svelte 預設標誌
 
 ## `0.2.12` 已完成
 

@@ -1,6 +1,6 @@
 {
 	"name": "JO造型髮藝 預約管理",
-	"short_name": "Jo預約管理",
+	"short_name": "JO預約管理",
 	"description": "JO造型髮藝管理後台",
 	"start_url": "/admin",
 	"scope": "/",

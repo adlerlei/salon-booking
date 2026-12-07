@@ -19,7 +19,10 @@
 	);
 </script>
 
-<svelte:head><link rel="icon" href={favicon} /></svelte:head>
+<svelte:head>
+	<link rel="icon" href={favicon} type="image/svg+xml" />
+	<link rel="apple-touch-icon" href="/favicon.svg" />
+</svelte:head>
 {#if showBusinessJsonLd}
 	<JsonLd data={hairSalonJsonLd} />
 {/if}
