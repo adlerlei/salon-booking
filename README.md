@@ -2,7 +2,7 @@
 
 掛載於 LINE 官方帳號的美髮預約 Web App（LIFF），透過 LINE 圖形選單進入，全程手機操作。
 
-版本：`0.2.11`（與 `package.json` 相同。）
+版本：`0.2.12`（與 `package.json` 相同。）
 
 改版任務、問題與解法、階段清單 → 見 [`ROADMAP.md`](./ROADMAP.md)（以此為唯一來源，勿在本檔重複維護規劃細節）。  
 外部申請／金鑰待辦 → 見 [`SETUP-TODO.md`](./SETUP-TODO.md)。
@@ -244,7 +244,8 @@ npm run deploy:prod
 - `0.2.9`：電腦／平板／手機版面、較粗中文字、莫蘭迪配色、每個頁面的氛圍圖片
 - `0.2.10`：SEO（sitemap、robots、JSON-LD、llms.txt）；店名 JO造型髮藝；地址新北市泰山區福興二街72號
 - `0.2.11`：Google 商家線上預訂 `/book` 轉到 `/`
-- 尚未完成：Turnstile（先緩做）
+- `0.2.12`：網頁訪客預約加上 Turnstile。勾選確認是真人，不用輸入驗證碼
+- 尚未完成：（目前無）
 - LINE 通知維持雙通道，不減少
 
 ### 🐛 待修復

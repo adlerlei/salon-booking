@@ -5,12 +5,25 @@ import {
 	normalizeTaiwanMobile
 } from '$lib/server/auth/guest';
 import { createAuthSession, sessionCookieOptions, userSessionCookieName } from '$lib/server/auth/session';
+import { verifyTurnstileToken } from '$lib/server/turnstile';
 
 export async function POST({ request, cookies, platform, url }) {
 	try {
-		const body = (await request.json()) as { phone?: string; name?: string };
+		const body = (await request.json()) as { phone?: string; name?: string; turnstileToken?: string };
 		const phone = normalizeTaiwanMobile(body.phone || '');
 		const name = (body.name || '').trim();
+
+		const turnstile = await verifyTurnstileToken(
+			body.turnstileToken,
+			platform?.env,
+			request.headers.get('cf-connecting-ip')
+		);
+		if (!turnstile.ok) {
+			return json(
+				{ success: false, message: turnstile.message || '防機器人驗證失敗，請重試' },
+				{ status: 400 }
+			);
+		}
 
 		if (!name) {
 			return json({ success: false, message: '請填寫稱呼／姓名' }, { status: 400 });

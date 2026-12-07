@@ -119,7 +119,11 @@
 			const res = await fetch('/api/auth/guest', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ phone: guestPhone, name: guestName.trim() })
+				body: JSON.stringify({
+					phone: guestPhone,
+					name: guestName.trim(),
+					turnstileToken
+				})
 			});
 			const json = (await res.json()) as {
 				success: boolean;
@@ -135,6 +139,7 @@
 				displayName: json.name || guestName.trim(),
 				phone: json.phone
 			};
+			turnstileToken = '';
 		} catch (err: any) {
 			error = err.message || '訪客驗證失敗';
 		} finally {

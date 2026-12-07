@@ -202,7 +202,7 @@ export const actions = {
 				return { success: false, message: '不能預約已經過去的時段' };
 			}
 
-			if (identity.provider === 'guest') {
+			if (identity.provider === 'guest' && locals.auth?.provider !== 'guest') {
 				const turnstile = await verifyTurnstileToken(
 					(data.get('turnstileToken') as string) || '',
 					platform?.env,

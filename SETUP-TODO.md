@@ -37,20 +37,16 @@
 
 ---
 
-## 尚未完成
+## 已完成（續）
 
-### 1. Cloudflare Turnstile（訪客防機器人）— 先緩做
+### Cloudflare Turnstile
 
-- **用途**：網頁訪客預約防濫用。未設金鑰時程式會跳過驗證，預約仍可用
-- **現況**：先不做。官網自適應與取消預約完成後再申請
-- **申請**：Cloudflare Dashboard → Turnstile
-- **網域**：`jo-salon.jianyinlyu.com`（本機測試可再加 `localhost`）
-- **變數**：
-  - `PUBLIC_TURNSTILE_SITE_KEY`
-  - `TURNSTILE_SECRET_KEY`
-- 要做時跟我說「Turnstile 好了」
+- 小工具名稱：JO造型髮藝。模式：受管理
+- 網域：`jo-salon.jianyinlyu.com`、`localhost`
+- 正式環境已設 `PUBLIC_TURNSTILE_SITE_KEY`、`TURNSTILE_SECRET_KEY`
+- 網頁訪客在「繼續預約」前勾選確認是真人。LINE 熟客不會看到
 
-### 2. LINE 自動通知 — 維持現況
+### LINE 自動通知 — 維持現況
 
 - 不減少 LINE 通知。新預約繼續走 LINE（每月額度保護）與 PWA 雙通道
 - 圖文選單不必改
@@ -64,8 +60,8 @@
 | `WEB_PUSH_VAPID_PUBLIC_KEY` | 正式環境已有 | Web Push |
 | `WEB_PUSH_VAPID_PRIVATE_KEY` | 正式環境已有 | Web Push |
 | `WEB_PUSH_VAPID_SUBJECT` | 正式環境已有 | 如 mailto |
-| `PUBLIC_TURNSTILE_SITE_KEY` | 尚未設定 | Turnstile |
-| `TURNSTILE_SECRET_KEY` | 尚未設定 | Turnstile |
+| `PUBLIC_TURNSTILE_SITE_KEY` | 正式環境已有 | Turnstile |
+| `TURNSTILE_SECRET_KEY` | 正式環境已有 | Turnstile |
 | `LINE_SESSION_SECRET` | 已有 | Session |
 | `LINE_CHANNEL_ACCESS_TOKEN` | 已有 | LINE 管理員通知 |
 
