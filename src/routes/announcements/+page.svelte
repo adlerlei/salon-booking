@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import SitePage from '$lib/components/SitePage.svelte';
 	import type { PageData } from './$types';
 
@@ -11,29 +12,47 @@
 </script>
 
 <svelte:head>
-	<title>公告 — JO造型髮藝</title>
+	<title>最新公告 — JO造型髮藝</title>
 	<meta name="description" content="JO造型髮藝最新公告。" />
 </svelte:head>
 
-<SitePage>
-	<main class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:max-w-4xl lg:py-14">
-		<h1 class="font-serif text-4xl">公告</h1>
+<SitePage current="announcements">
+	<main class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-12">
+		<div class="flex flex-wrap items-end justify-between gap-4">
+			<div>
+				<span class="inline-flex items-center gap-1.5 rounded-full border border-[#C9DAE8] bg-[#EDF3F8] px-3 py-1 text-xs font-medium text-[#3F6686]">
+					<span class="h-1.5 w-1.5 rounded-full bg-[#5B85A6]" aria-hidden="true"></span>
+					Announcements
+				</span>
+				<h1 class="mt-3 text-3xl font-bold tracking-tight text-[#2B2D30] sm:text-4xl">最新公告</h1>
+			</div>
+			<a
+				href={resolve('/')}
+				class="inline-flex items-center rounded-2xl bg-[#2B2D30] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#1B1D1F]"
+			>
+				立即線上預約
+			</a>
+		</div>
+
 		{#if data.announcements.length > 0}
-			<div class="mt-6 divide-y divide-[#D4CDC3] rounded-3xl border border-[#D4CDC3] bg-white px-5 sm:px-8">
+			<div class="mt-6 space-y-4">
 				{#each data.announcements as announcement (announcement.id)}
-					<article class="py-6">
-						<p class="text-sm font-semibold tracking-wide text-[#5B85A6]">
-							{formatTaiwanDate(announcement.createdAt)}
-						</p>
-						<p class="mt-3 text-base leading-8 whitespace-pre-line text-[#2B2D30]">
-							{announcement.content}
-						</p>
+					<article class="bento-card overflow-hidden">
+						<div class="h-1 w-full bg-[#5B85A6]/70"></div>
+						<div class="p-6 sm:px-8">
+							<span class="inline-flex items-center rounded-full border border-[#C9DAE8] bg-[#EDF3F8] px-3 py-1 text-xs font-medium text-[#3F6686]">
+								{formatTaiwanDate(announcement.createdAt)}
+							</span>
+							<p class="mt-4 text-base leading-8 whitespace-pre-line text-[#2B2D30]">
+								{announcement.content}
+							</p>
+						</div>
 					</article>
 				{/each}
 			</div>
 		{:else}
-			<div class="mt-6 rounded-3xl border border-dashed border-[#dcc9b8] bg-white px-5 py-10 text-sm text-[#5C6368]">
-				目前沒有公告
+			<div class="bento-card mt-6 border-dashed px-6 py-14 text-center text-sm text-[#5E636A]">
+				目前沒有最新公告
 			</div>
 		{/if}
 	</main>

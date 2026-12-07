@@ -1,27 +1,25 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/stores';
-	import { fade, fly, scale, slide } from 'svelte/transition';
+	import { fade, fly, scale } from 'svelte/transition';
 	import { elasticOut, cubicOut } from 'svelte/easing';
+	import SitePage from '$lib/components/SitePage.svelte';
 
-	// 從 query params 解析預約資訊
 	const service = $page.url.searchParams.get('service') || '';
-	const dateTimeStr = $page.url.searchParams.get('date') || ''; // e.g. "2026-03-15T14:00"
+	const dateTimeStr = $page.url.searchParams.get('date') || '';
 	const customerName = $page.url.searchParams.get('name') || '';
 	const duration = parseInt($page.url.searchParams.get('duration') || '60');
 	const manageToken = $page.url.searchParams.get('token') || '';
 	const manageUrl = manageToken ? `/manage/${manageToken}` : '';
 
-	// 解析日期與時間
 	const parseBookingInfo = () => {
 		if (!dateTimeStr) return { dateDisplay: '', timeStart: '', timeEnd: '' };
 
 		const [datePart, timePart] = dateTimeStr.split('T');
 		if (!datePart || !timePart) return { dateDisplay: '', timeStart: '', timeEnd: '' };
 
-		// 格式化日期顯示
 		const [year, month, day] = datePart.split('-').map(Number);
-		// 用本地時間建立，避免時區問題
 		const d = new Date(year, month - 1, day);
 		const dateDisplay = d.toLocaleDateString('zh-TW', {
 			month: 'long',
@@ -29,7 +27,6 @@
 			weekday: 'short'
 		});
 
-		// 計算結束時間
 		const [h, m] = timePart.split(':').map(Number);
 		const endTotal = h * 60 + m + duration;
 		const endH = Math.floor(endTotal / 60);
@@ -45,16 +42,26 @@
 
 	const { dateDisplay, timeStart, timeEnd } = parseBookingInfo();
 
-	// 動畫狀態
 	let showCheck = false;
 	let showContent = false;
 	let showButtons = false;
+	let copied = false;
+
+	const copyManageLink = async () => {
+		if (!manageUrl || typeof window === 'undefined') return;
+		try {
+			await navigator.clipboard.writeText(`${window.location.origin}${manageUrl}`);
+			copied = true;
+			setTimeout(() => (copied = false), 2200);
+		} catch {
+			copied = false;
+		}
+	};
 
 	onMount(() => {
-		// 依序播放動畫
-		setTimeout(() => (showCheck = true), 100);
-		setTimeout(() => (showContent = true), 400);
-		setTimeout(() => (showButtons = true), 700);
+		setTimeout(() => (showCheck = true), 80);
+		setTimeout(() => (showContent = true), 260);
+		setTimeout(() => (showButtons = true), 420);
 	});
 </script>
 
@@ -62,134 +69,144 @@
 	<title>預約成功 — JO造型髮藝 專屬預約</title>
 </svelte:head>
 
-<div
-	class="salon-shell relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pb-10 pt-16 font-sans text-[#2B2D30]"
->
-	<!-- 背景裝飾圓圈 -->
-	<div
-		class="pointer-events-none absolute top-0 left-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/3 rounded-full bg-[#3D6B54]/10 blur-3xl"
-	></div>
-	<div
-		class="pointer-events-none absolute right-0 bottom-0 h-64 w-64 translate-x-1/3 translate-y-1/3 rounded-full bg-[#3D6B54]/10 blur-3xl"
-	></div>
-
-	<div class="relative z-10 w-full max-w-md md:max-w-lg">
-
-		<!-- 成功圖示 -->
-		{#if showCheck}
+<SitePage current="book">
+	<main class="mx-auto flex w-full max-w-lg flex-col items-center px-4 py-10 sm:px-6 lg:py-14">
+		<!-- Booking Ticket Bento Card -->
+		<article class="bento-card w-full overflow-hidden">
+			<!-- Top Pastel Morandi Ticket Header -->
 			<div
-				class="mx-auto mb-8 flex flex-col items-center"
-				in:scale={{ duration: 500, easing: elasticOut, start: 0.5 }}
+				class="relative px-6 pt-9 pb-7 text-center"
+				style="background: linear-gradient(135deg, #EDF3F8 0%, #F9F7F3 52%, #FBF3EA 100%)"
 			>
-				<!-- 外圈 -->
-				<div
-					class="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-[#3D6B54] to-[#3D6B54] shadow-lg shadow-[#3D6B54]/30"
-				>
-					<!-- 打勾 svg -->
-					<svg class="h-12 w-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-						<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-					</svg>
-				</div>
-				<div class="mt-4 text-center">
-					<h1 class="text-2xl font-bold tracking-tight text-[#2B2D30]">預約成功！</h1>
-					<p class="mt-1 text-sm text-gray-500">我們期待為您服務 ✨</p>
-				</div>
-			</div>
-		{/if}
-
-		<!-- 預約摘要卡片 -->
-		{#if showContent}
-			<div
-				class="mb-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm"
-				in:fly={{ y: 24, duration: 400, easing: cubicOut }}
-			>
-				<!-- 卡片標題列 -->
-				<div class="border-b border-gray-50 bg-[#3D6B54]/8 px-5 py-3">
-					<p class="text-xs font-semibold tracking-widest text-[#3D6B54] uppercase">預約明細</p>
-				</div>
-
-				<div class="divide-y divide-gray-50 px-5">
-					<!-- 顧客 -->
-					<div class="flex items-center justify-between py-4">
-						<div class="flex items-center gap-2 text-sm text-gray-500">
-							<!-- person icon -->
-							<svg class="h-4 w-4 text-[#3D6B54]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-							</svg>
-							顧客
-						</div>
-						<span class="text-sm font-semibold text-[#2B2D30]">{customerName}</span>
-					</div>
-
-					<!-- 服務 -->
-					<div class="flex items-center justify-between py-4">
-						<div class="flex items-center gap-2 text-sm text-gray-500">
-							<!-- scissors icon -->
-							<svg class="h-4 w-4 text-[#3D6B54]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
-							</svg>
-							服務項目
-						</div>
-						<span class="text-sm font-semibold text-[#2B2D30]">{service}</span>
-					</div>
-
-					<!-- 日期 -->
-					<div class="flex items-center justify-between py-4">
-						<div class="flex items-center gap-2 text-sm text-gray-500">
-							<!-- calendar icon -->
-							<svg class="h-4 w-4 text-[#3D6B54]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-							</svg>
-							預約日期
-						</div>
-						<span class="text-sm font-semibold text-[#2B2D30]">{dateDisplay}</span>
-					</div>
-
-					<!-- 時段 -->
-					<div class="flex items-center justify-between py-4">
-						<div class="flex items-center gap-2 text-sm text-gray-500">
-							<!-- clock icon -->
-							<svg class="h-4 w-4 text-[#3D6B54]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-							</svg>
-							預約時段
-						</div>
-						<div class="flex items-center gap-1.5">
-							<span class="text-sm font-semibold text-[#2B2D30]">{timeStart}</span>
-							<span class="text-xs text-gray-400">→</span>
-							<span class="text-sm font-semibold text-[#2B2D30]">{timeEnd}</span>
-						</div>
-					</div>
-				</div>
-			</div>
-		{/if}
-
-		<!-- 按鈕與提示區域 -->
-		{#if showButtons}
-			<div class="flex flex-col gap-3" in:fly={{ y: 16, duration: 350, easing: cubicOut }}>
-				<p class="rounded-2xl border border-[#D4CDC3] bg-white px-4 py-3 text-center text-sm leading-relaxed text-[#3F4348]">
-					溫馨提醒：若超過預約時間 10 分鐘，預約將不予保留。如需更改請聯繫沙龍。
-				</p>
-
-				{#if manageUrl}
-					<a
-						href={manageUrl}
-						class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#3D6B54] px-6 py-4 font-semibold text-white shadow-md shadow-[#3D6B54]/25 transition-all duration-200 active:scale-[0.97] hover:bg-[#325844]"
+				{#if showCheck}
+					<div
+						class="mx-auto flex h-18 w-18 items-center justify-center rounded-3xl bg-[#2B2D30] text-white shadow-[0_14px_30px_-8px_rgba(43,45,48,0.35)]"
+						in:scale={{ duration: 450, easing: elasticOut, start: 0.55 }}
 					>
-						取消這筆預約
-					</a>
-					<p class="text-center text-xs leading-relaxed text-[#6E747A]">
-						請立刻收藏這條專屬連結。換了手機或電腦時，要用它才能取消。同一瀏覽器也可以從「取消預約」進入。
-					</p>
+						<svg class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+							<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+						</svg>
+					</div>
 				{:else}
-					<a
-						href="/my-bookings"
-						class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#3D6B54] px-6 py-4 font-semibold text-white shadow-md shadow-[#3D6B54]/25 transition-all duration-200 active:scale-[0.97] hover:bg-[#325844]"
-					>
-						到我的預約取消
-					</a>
+					<div class="h-18"></div>
 				{/if}
+
+				<h1 class="mt-4 text-2xl font-bold tracking-tight text-[#2B2D30]">預約已成立！</h1>
+				<p class="mt-1 text-sm text-[#5E636A]">JO造型髮藝期待您的光臨</p>
 			</div>
-		{/if}
-	</div>
-</div>
+
+			<!-- Ticket Perforation Divider -->
+			<div class="relative flex items-center bg-white">
+				<span class="-ml-3 h-6 w-6 rounded-full border border-[#E5E0D8] bg-[#F9F7F3]" aria-hidden="true"></span>
+				<div class="mx-2 flex-1 border-t border-dashed border-[#E5E0D8]"></div>
+				<span class="-mr-3 h-6 w-6 rounded-full border border-[#E5E0D8] bg-[#F9F7F3]" aria-hidden="true"></span>
+			</div>
+
+			{#if showContent}
+				<div class="px-6 py-4" in:fly={{ y: 16, duration: 350, easing: cubicOut }}>
+					<p class="mb-2 text-xs font-bold tracking-[0.18em] text-[#3F6686] uppercase">預約明細</p>
+					<div class="divide-y divide-[#EFEBE3]">
+						<div class="flex items-center justify-between gap-4 py-3.5">
+							<span class="flex items-center gap-2 text-sm text-[#5E636A]">
+								<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F2EFF9] text-[#6A5D93]" aria-hidden="true">
+									<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+										<path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+									</svg>
+								</span>
+								顧客
+							</span>
+							<span class="text-sm font-bold text-[#2B2D30]">{customerName || '貴賓'}</span>
+						</div>
+
+						<div class="flex items-center justify-between gap-4 py-3.5">
+							<span class="flex items-center gap-2 text-sm text-[#5E636A]">
+								<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDF3F8] text-[#3F6686]" aria-hidden="true">
+									<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+										<path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+									</svg>
+								</span>
+								服務項目
+							</span>
+							<span class="text-right text-sm font-bold text-[#2B2D30]">{service}</span>
+						</div>
+
+						<div class="flex items-center justify-between gap-4 py-3.5">
+							<span class="flex items-center gap-2 text-sm text-[#5E636A]">
+								<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F1EC] text-[#735E4D]" aria-hidden="true">
+									<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+										<path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+									</svg>
+								</span>
+								預約日期
+							</span>
+							<span class="text-sm font-bold text-[#2B2D30]">{dateDisplay}</span>
+						</div>
+
+						<div class="flex items-center justify-between gap-4 py-3.5">
+							<span class="flex items-center gap-2 text-sm text-[#5E636A]">
+								<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FBF3EA] text-[#B2723E]" aria-hidden="true">
+									<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+										<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+									</svg>
+								</span>
+								預約時段
+							</span>
+							<div class="flex items-center gap-1.5">
+								<span class="text-sm font-bold text-[#2B2D30]">{timeStart}</span>
+								<span class="text-xs text-[#848990]">→</span>
+								<span class="text-sm font-bold text-[#2B2D30]">{timeEnd}</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			{/if}
+
+			{#if showButtons}
+				<div class="space-y-3 border-t border-[#EFEBE3] bg-[#FCFBF8] px-6 py-5" in:fade={{ duration: 250 }}>
+					<p class="rounded-xl border border-[#ECD6BF] bg-[#FBF3EA] px-4 py-3 text-center text-xs leading-relaxed text-[#B2723E] sm:text-sm">
+						溫馨提醒：若超過預約時間 10 分鐘，預約將不予保留。如需更改請先取消再約。
+					</p>
+
+					{#if manageUrl}
+						<div class="grid gap-2.5 sm:grid-cols-2">
+							<button
+								type="button"
+								on:click={copyManageLink}
+								class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#D7D0EA] bg-[#F2EFF9] px-4 py-3 text-sm font-medium text-[#6A5D93] transition-colors hover:bg-[#EAE5F5]"
+							>
+								{#if copied}
+									<span>已複製專屬連結！</span>
+								{:else}
+									<span>複製專屬連結</span>
+								{/if}
+							</button>
+							<a
+								href={manageUrl}
+								class="flex w-full items-center justify-center rounded-xl border border-[#EBCFD2] bg-[#FAF0F1] px-4 py-3 text-sm font-medium text-[#B05E65] transition-colors hover:bg-[#F5E2E4]"
+							>
+								管理／取消這筆預約
+							</a>
+						</div>
+						<p class="text-center text-xs leading-relaxed text-[#848990]">
+							請立刻收藏這條專屬連結；若更換手機或瀏覽器，需用該連結才能取消預約。
+						</p>
+					{:else}
+						<a
+							href={resolve('/my-bookings')}
+							class="flex w-full items-center justify-center rounded-xl bg-[#2B2D30] px-5 py-3.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#1B1D1F]"
+						>
+							查看我的預約紀錄
+						</a>
+					{/if}
+
+					<a
+						href={resolve('/home')}
+						class="flex w-full items-center justify-center rounded-xl border border-[#E5E0D8] bg-white px-5 py-3 text-sm font-medium text-[#2B2D30] transition-colors hover:bg-[#F4F0E8]"
+					>
+						回到官網首頁
+					</a>
+				</div>
+			{/if}
+		</article>
+	</main>
+</SitePage>

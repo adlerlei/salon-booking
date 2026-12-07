@@ -3,11 +3,25 @@
 	import SiteHeader from './SiteHeader.svelte';
 	import type { Snippet } from 'svelte';
 
-	let { current = '', children }: { current?: string; children: Snippet } = $props();
+	let {
+		current = '',
+		userDisplayName = '',
+		userPictureUrl = '',
+		hideFooter = false,
+		children
+	}: {
+		current?: string;
+		userDisplayName?: string;
+		userPictureUrl?: string;
+		hideFooter?: boolean;
+		children: Snippet;
+	} = $props();
 </script>
 
-<div class="salon-shell flex min-h-screen flex-col text-[#2B2D30]">
-	<SiteHeader {current} />
+<div class="salon-shell flex min-h-screen flex-col text-[#2B2D30] selection:bg-[#2B2D30] selection:text-white">
+	<SiteHeader {current} {userDisplayName} {userPictureUrl} />
 	<div class="flex-1">{@render children()}</div>
-	<SiteFooter />
+	{#if !hideFooter}
+		<SiteFooter />
+	{/if}
 </div>

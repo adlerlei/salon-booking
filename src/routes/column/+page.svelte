@@ -20,27 +20,45 @@
 	<meta name="description" content="JO造型髮藝髮型保養與技術文章。" />
 </svelte:head>
 
-<SitePage>
-	<main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-		<h1 class="font-serif text-4xl">髮藝專欄</h1>
+<SitePage current="column">
+	<main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+		<div class="flex flex-wrap items-end justify-between gap-4">
+			<div>
+				<span class="inline-flex items-center gap-1.5 rounded-full border border-[#D7D0EA] bg-[#F2EFF9] px-3 py-1 text-xs font-medium text-[#6A5D93]">
+					<span class="h-1.5 w-1.5 rounded-full bg-[#8E82B5]" aria-hidden="true"></span>
+					Hair Care Journal
+				</span>
+				<h1 class="mt-3 text-3xl font-bold tracking-tight text-[#2B2D30] sm:text-4xl">髮藝專欄</h1>
+				<p class="mt-2 text-sm text-[#5E636A]">整理日常護髮、頭皮保養與造型整理的小知識。</p>
+			</div>
+		</div>
+
 		{#if data.articles.length > 0}
-			<div class="mt-6 grid gap-4 md:grid-cols-2">
+			<div class="mt-8 grid gap-5 md:grid-cols-2">
 				{#each data.articles as article (article.id)}
 					<a
 						href={resolve(`/column/${article.slug}`)}
-						class="block rounded-2xl border border-[#D4CDC3] bg-white p-5 shadow-sm transition-colors hover:border-[#3D6B54]"
+						class="bento-card bento-card-hover group flex flex-col overflow-hidden"
 					>
-						<p class="text-xs text-[#3D6B54]">{formatDate(article.publishedAt)}</p>
-						<h2 class="mt-2 text-xl font-semibold text-[#2B2D30]">{article.title}</h2>
-						<p class="mt-2 text-sm leading-7 text-[#6a706c]">{article.excerpt}</p>
+						<div class="h-1 w-full bg-[#8E82B5]/70"></div>
+						<div class="flex flex-1 flex-col p-6">
+							{#if article.publishedAt}
+								<span class="w-fit rounded-full border border-[#D7D0EA] bg-[#F2EFF9] px-3 py-1 text-xs font-medium text-[#6A5D93]">
+									{formatDate(article.publishedAt)}
+								</span>
+							{/if}
+							<h2 class="mt-3 text-xl font-bold text-[#2B2D30] transition-colors group-hover:text-[#6A5D93]">
+								{article.title}
+							</h2>
+							<p class="mt-2 text-sm leading-7 text-[#5E636A]">{article.excerpt}</p>
+							<span class="mt-auto pt-5 text-sm font-medium text-[#6A5D93]">閱讀全文 →</span>
+						</div>
 					</a>
 				{/each}
 			</div>
 		{:else}
-			<div
-				class="mt-6 rounded-2xl border border-dashed border-[#dcc9b8] bg-white/70 px-4 py-10 text-center text-sm text-[#5C6368]"
-			>
-				文章準備中
+			<div class="bento-card mt-8 border-dashed px-6 py-14 text-center text-sm text-[#5E636A]">
+				專欄文章準備中
 			</div>
 		{/if}
 	</main>

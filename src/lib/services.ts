@@ -4,6 +4,18 @@ export type SalonService = {
 	desc: string;
 };
 
+export type ServiceGroup = {
+	id: 'cut' | 'color' | 'care';
+	label: string;
+	note: string;
+	accent: string;
+	ink: string;
+	wash: string;
+	border: string;
+	names: string[];
+	items: SalonService[];
+};
+
 /** 預約／官網／後台共用的服務資料（單一來源） */
 export const salonServices: SalonService[] = [
 	{ name: '男生單剪', duration: 20, desc: '約 20 分鐘' },
@@ -24,14 +36,15 @@ export const serviceDurations: Record<string, number> = Object.fromEntries(
 	salonServices.map((service) => [service.name, service.duration])
 );
 
-export const serviceGroups = [
+export const serviceGroups: ServiceGroup[] = [
 	{
 		id: 'cut',
 		label: '剪髮',
 		note: '單剪與洗剪',
 		accent: '#5B85A6',
-		ink: '#3E6482',
-		wash: '#E7F0F6',
+		ink: '#3F6686',
+		wash: '#EDF3F8',
+		border: '#C9DAE8',
 		names: ['男生單剪', '女生單剪', '男生洗剪', '女生洗剪']
 	},
 	{
@@ -39,17 +52,19 @@ export const serviceGroups = [
 		label: '染燙',
 		note: '依髮長與髮況調整',
 		accent: '#DB9B66',
-		ink: '#A56A38',
-		wash: '#F8EFE4',
+		ink: '#B2723E',
+		wash: '#FBF3EA',
+		border: '#ECD6BF',
 		names: ['男生染髮', '女生染髮', '男生燙髮', '女生燙髮']
 	},
 	{
 		id: 'care',
 		label: '護髮・頭皮',
 		note: '保養、洗護',
-		accent: '#5E947A',
-		ink: '#3D6B54',
-		wash: '#E7F3EC',
+		accent: '#9A8472',
+		ink: '#735E4D',
+		wash: '#F6F1EC',
+		border: '#E3D7CB',
 		names: ['洗髮+頭皮保養', '洗剪+頭皮保養', '護髮+洗髮', '護髮+剪髮+洗髮']
 	}
 ].map((group) => ({
@@ -59,4 +74,4 @@ export const serviceGroups = [
 		if (!service) throw new Error(`缺少服務：${name}`);
 		return service;
 	})
-}));
+})) as ServiceGroup[];

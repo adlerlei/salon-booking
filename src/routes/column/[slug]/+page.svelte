@@ -31,19 +31,30 @@
 	})}
 />
 
-<SitePage>
-	<main class="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:py-14">
-		<a href={resolve('/column')} class="text-sm text-[#3D6B54] underline">返回髮藝專欄</a>
-		<article class="mt-4 rounded-3xl border border-[#D4CDC3] bg-white p-5 shadow-sm sm:p-8">
-			<p class="text-xs text-[#3D6B54]">{formatDate(data.article.publishedAt)}</p>
-			<h1 class="mt-2 text-3xl leading-snug font-semibold text-[#2B2D30] md:text-4xl">
-				{data.article.title}
-			</h1>
-			<p class="mt-4 text-base leading-7 text-[#6a706c] md:text-lg">{data.article.excerpt}</p>
-			<div
-				class="mt-6 border-t border-[#e7ddd3] pt-5 text-base leading-8 whitespace-pre-line text-[#2B2D30] md:text-lg"
-			>
-				{data.article.content}
+<SitePage current="column">
+	<main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
+		<a
+			href={resolve('/column')}
+			class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E0D8] bg-white px-4 py-2 text-sm font-medium text-[#5E636A] transition-colors hover:bg-[#F4F0E8] hover:text-[#2B2D30]"
+		>
+			← 返回髮藝專欄
+		</a>
+
+		<article class="bento-card mt-5 overflow-hidden">
+			<div class="h-1.5 w-full bg-[#8E82B5]"></div>
+			<div class="p-6 sm:p-9">
+				{#if data.article.publishedAt}
+					<span class="inline-flex rounded-full border border-[#D7D0EA] bg-[#F2EFF9] px-3 py-1 text-xs font-medium text-[#6A5D93]">
+						{formatDate(data.article.publishedAt)}
+					</span>
+				{/if}
+				<h1 class="mt-4 text-3xl leading-snug font-bold text-[#2B2D30] md:text-4xl">
+					{data.article.title}
+				</h1>
+				<p class="mt-4 text-base leading-7 text-[#5E636A] md:text-lg">{data.article.excerpt}</p>
+				<div class="mt-7 border-t border-[#EFEBE3] pt-7 text-base leading-8 whitespace-pre-line text-[#2B2D30] md:text-lg">
+					{data.article.content}
+				</div>
 			</div>
 		</article>
 	</main>

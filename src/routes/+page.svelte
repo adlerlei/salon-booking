@@ -4,7 +4,8 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { fade, slide } from 'svelte/transition';
-	import { salonServices } from '$lib/services';
+	import SitePage from '$lib/components/SitePage.svelte';
+	import { salonServices, serviceGroups } from '$lib/services';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
@@ -245,13 +246,6 @@
 
 	const isFullDayClosure = (c: Closure) => !c.startTime && !c.endTime;
 
-	const getDateClosures = (dateStr: string) => closureList.filter((c) => c.date === dateStr);
-
-	const getFullDayClosure = (dateStr: string) => getDateClosures(dateStr).find(isFullDayClosure);
-
-	const getTimeClosures = (dateStr: string) =>
-		getDateClosures(dateStr).filter((c) => c.startTime && c.endTime);
-
 	// Dates — calendar view
 	const WEEKDAY_LABELS = ['日', '一', '二', '三', '四', '五', '六'];
 	const todayDate = new Date();
@@ -341,6 +335,14 @@
 	let selectedTime = '';
 	let step = 1;
 
+	const formatSelectedDateDisplay = (ds: string) => {
+		const [y, m, d] = ds.split('-').map(Number);
+		if (!y || !m || !d) return ds;
+		const dt = new Date(y, m - 1, d);
+		const weekday = WEEKDAY_LABELS[dt.getDay()];
+		return `${m} 月 ${d} 日（週${weekday}）`;
+	};
+
 	const generateSlots = () => {
 		const slots = [];
 		for (let hour = 11; hour <= 20; hour++) {
@@ -415,7 +417,13 @@
 		return { time: slot, available: true };
 	});
 
-	$: if (closureList.some((c) => c.date === selectedDate && !c.startTime && !c.endTime)) {
+	$: morningSlots = availableSlots.filter((s) => timeToMinutes(s.time) < 12 * 60);
+	$: afternoonSlots = availableSlots.filter((s) => timeToMinutes(s.time) >= 12 * 60);
+
+	$: if (
+		closureList.some((c) => c.date === selectedDate && isFullDayClosure(c)) ||
+		new Date(selectedDate + 'T00:00:00').getDay() === 0
+	) {
 		let d = new Date(todayDate);
 		let found = false;
 		for (let i = 0; i <= MAX_FUTURE_DAYS; i++) {
@@ -441,66 +449,37 @@
 			selectedTime = '';
 		}
 	}
+
+	$: selectedDateClosures = closureList.filter((c) => c.date === selectedDate && c.reason);
 </script>
 
 <svelte:head>
 	<title>JO造型髮藝 專屬預約</title>
 </svelte:head>
 
-<div
-	class="salon-shell min-h-screen pb-20 font-sans text-[#2B2D30] selection:bg-[#3D6B54] selection:text-white"
+<SitePage
+	current="book"
+	userDisplayName={activeDisplayName}
+	userPictureUrl={profile?.pictureUrl || ''}
+	hideFooter={authMode === 'line'}
 >
-	<header class="sticky top-0 z-10 border-b border-[#D4CDC3] bg-white/95 px-4 py-4 shadow-sm backdrop-blur sm:px-6">
-		<div class="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-			<div class="min-w-0">
-				<a href={resolve('/home')} class="text-xs tracking-[0.16em] text-[#3D6B54]">官網</a>
-				<h1
-					class="font-serif text-xl font-semibold tracking-wide sm:text-2xl"
-				>
-					JO造型髮藝 專屬預約
-				</h1>
-			</div>
-
-			<div class="flex items-center justify-between gap-2 sm:justify-end sm:gap-3">
-				<a
-					href={resolve('/my-bookings')}
-					class="rounded-full border border-[#e4d0c6] bg-[#F8EFE4] px-3 py-2 text-sm font-medium text-[#A3565E]"
-				>
-					取消預約
-				</a>
-				{#if activeDisplayName}
-					<div class="flex items-center gap-2">
-						{#if profile?.pictureUrl}
-							<img
-								src={profile.pictureUrl}
-								alt=""
-								class="h-8 w-8 rounded-full border border-gray-100"
-							/>
-						{/if}
-						<span class="max-w-28 truncate text-sm font-medium text-gray-600 sm:max-w-none"
-							>{activeDisplayName}</span
-						>
-					</div>
-				{/if}
-			</div>
-		</div>
-	</header>
-
-	<main class="mx-auto mt-4 w-full max-w-5xl px-4 py-2 sm:px-6 lg:px-8">
+	<main class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
 		{#if data.announcements?.[0]}
 			<div
-				class="mb-8 flex overflow-hidden rounded-2xl border border-[#D4CDC3] bg-white shadow-sm transition-colors hover:border-[#3D6B54]"
+				class="bento-card mb-6 flex overflow-hidden rounded-2xl transition-colors hover:border-[#C9DAE8]"
 			>
 				<a
 					href={resolve('/announcements')}
 					class="marquee-link flex min-h-12 min-w-0 flex-1 items-center"
 				>
-					<div class="self-stretch bg-[#3D6B54] px-0.5"></div>
-					<div class="shrink-0 px-3">
-						<span class="text-xs font-semibold tracking-[0.18em] text-[#3D6B54]">公告</span>
+					<div class="shrink-0 pl-3 pr-2.5">
+						<span class="inline-flex items-center gap-1.5 rounded-full border border-[#C9DAE8] bg-[#EDF3F8] px-2.5 py-0.5 text-xs font-medium text-[#3F6686]">
+							<span class="h-1.5 w-1.5 rounded-full bg-[#5B85A6]"></span>
+							公告
+						</span>
 					</div>
 					<div
-						class="marquee-track min-w-0 flex-1 border-l border-[#e7ddd3] py-3 text-sm text-[#454a48]"
+						class="marquee-track min-w-0 flex-1 border-l border-[#EFEBE3] py-3 text-sm text-[#2B2D30]"
 					>
 						<div class="marquee-inner" class:is-paused={isMarqueePaused}>
 							<span>{data.announcements[0].content}</span>
@@ -512,7 +491,7 @@
 					type="button"
 					on:click={() => (isMarqueePaused = !isMarqueePaused)}
 					aria-label={isMarqueePaused ? '播放公告輪播' : '暫停公告輪播'}
-					class="flex shrink-0 items-center justify-center border-l border-[#e7ddd3] px-3 text-[#5C6368] transition-colors hover:bg-[#F8EFE4] hover:text-[#454a48]"
+					class="flex shrink-0 items-center justify-center border-l border-[#EFEBE3] px-3.5 text-[#5E636A] transition-colors hover:bg-[#F4F0E8] hover:text-[#2B2D30]"
 				>
 					{#if isMarqueePaused}
 						<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -528,89 +507,110 @@
 		{/if}
 
 		{#if data.loadError}
-			<div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800">
-				<p class="font-medium">預約系統暫時無法連線</p>
-				<p class="mt-1 text-sm opacity-90">{data.loadError}</p>
+			<div class="bento-card mb-6 border-[#ECD6BF] bg-[#FBF3EA] p-5 text-[#B2723E]">
+				<p class="font-bold">預約系統暫時無法連線</p>
+				<p class="mt-1 text-sm">{data.loadError}</p>
 			</div>
 		{:else if error && !showBookingForm}
-			<div class="mb-6 rounded-xl border border-red-100 bg-red-50 p-4 text-red-600">
-				<p class="font-medium">發生錯誤</p>
-				<p class="text-sm opacity-90">{error}</p>
+			<div class="bento-card mb-6 border-[#EBCFD2] bg-[#FAF0F1] p-5 text-[#B05E65]">
+				<p class="font-bold">發生錯誤</p>
+				<p class="mt-1 text-sm">{error}</p>
 			</div>
 		{:else if authMode === 'loading'}
-			<div class="flex flex-col items-center justify-center py-20 text-gray-500">
+			<div class="bento-card flex flex-col items-center justify-center py-20 text-[#5E636A]">
 				<div
-					class="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[#3D6B54] border-t-transparent"
+					class="mb-4 h-9 w-9 animate-spin rounded-full border-[3px] border-[#5B85A6] border-t-transparent"
 				></div>
-				<p>載入中...</p>
+				<p class="text-sm font-medium">正在載入預約系統...</p>
 			</div>
 		{:else if !showBookingForm && authMode === 'web'}
-			<div class="mx-auto max-w-xl space-y-6 rounded-2xl border border-[#D4CDC3] bg-white p-6 shadow-sm">
-				<div>
-					<h2 class="text-lg font-semibold text-[#2B2D30]">開始預約</h2>
-					<p class="mt-1 text-sm text-[#5C6368]">
-						請填寫姓名與手機號碼。預約成功後會提供專屬連結，方便之後查看或取消。
-					</p>
-				</div>
-
-				{#if error}
-					<div class="rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-600">
-						{error}
+			<div class="bento-card mx-auto max-w-lg overflow-hidden">
+				<div class="h-1.5 w-full bg-gradient-to-r from-[#5B85A6] via-[#9A8472] to-[#8E82B5]"></div>
+				<div class="p-6 sm:p-8">
+					<div class="flex items-center justify-between gap-2">
+						<span class="inline-flex items-center gap-1.5 rounded-full border border-[#D7D0EA] bg-[#F2EFF9] px-3 py-1 text-xs font-medium text-[#6A5D93]">
+							<span class="h-1.5 w-1.5 rounded-full bg-[#8E82B5]"></span>
+							網頁訪客預約
+						</span>
+						<span class="text-xs text-[#848990]">免加入 LINE 即可預約</span>
 					</div>
-				{/if}
 
-				<form class="space-y-3" on:submit|preventDefault={submitGuestAuth}>
-					<p class="text-xs font-medium tracking-wide text-[#3D6B54]">訪客預約</p>
-					<input
-						type="text"
-						autocomplete="name"
-						placeholder="稱呼／姓名（必填）"
-						bind:value={guestName}
-						class="w-full rounded-xl border border-[#D4CDC3] px-4 py-3 text-sm"
-						required
-					/>
-					<input
-						type="tel"
-						inputmode="numeric"
-						autocomplete="tel"
-						placeholder="手機號碼（09xxxxxxxx）"
-						bind:value={guestPhone}
-						class="w-full rounded-xl border border-[#D4CDC3] px-4 py-3 text-sm"
-						required
-					/>
-					{#if data.turnstileEnabled && data.turnstileSiteKey}
-						<div id="turnstile-guest" class="flex justify-center"></div>
-					{/if}
-					<button
-						type="submit"
-						disabled={guestSubmitting}
-						class="w-full rounded-xl bg-[#2B2D30] px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
-					>
-						{guestSubmitting ? '驗證中…' : '繼續預約'}
-					</button>
-					<p class="text-xs leading-relaxed text-[#6E747A]">
-						成功後請保存專屬管理連結。也可加入官方 LINE，之後用圖文選單更方便。
+					<h1 class="mt-4 text-2xl font-bold tracking-tight text-[#2B2D30]">開始線上預約</h1>
+					<p class="mt-2 text-sm leading-relaxed text-[#5E636A]">
+						請填寫您的稱呼與手機號碼。預約成功後會提供專屬管理連結，方便日後查看或取消。
 					</p>
-					<a href={resolve('/my-bookings')} class="inline-flex text-sm font-medium text-[#A3565E] underline">
-						已經預約，我要取消
-					</a>
-				</form>
+
+					{#if error}
+						<div class="mt-4 rounded-xl border border-[#EBCFD2] bg-[#FAF0F1] p-3 text-sm text-[#B05E65]">
+							{error}
+						</div>
+					{/if}
+
+					<form class="mt-6 space-y-4" on:submit|preventDefault={submitGuestAuth}>
+						<label class="block">
+							<span class="text-xs font-medium text-[#5E636A]">稱呼／姓名（必填）</span>
+							<input
+								type="text"
+								autocomplete="name"
+								placeholder="例如：王小明"
+								bind:value={guestName}
+								class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FCFBF8] px-4 py-3 text-sm text-[#2B2D30] placeholder:text-[#848990] focus:border-[#5B85A6] focus:bg-white focus:ring-2 focus:ring-[#5B85A6]/15 focus:outline-none"
+								required
+							/>
+						</label>
+
+						<label class="block">
+							<span class="text-xs font-medium text-[#5E636A]">手機號碼（必填）</span>
+							<input
+								type="tel"
+								inputmode="numeric"
+								autocomplete="tel"
+								placeholder="09xxxxxxxx"
+								bind:value={guestPhone}
+								class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FCFBF8] px-4 py-3 text-sm text-[#2B2D30] placeholder:text-[#848990] focus:border-[#5B85A6] focus:bg-white focus:ring-2 focus:ring-[#5B85A6]/15 focus:outline-none"
+								required
+							/>
+						</label>
+
+						{#if data.turnstileEnabled && data.turnstileSiteKey}
+							<div id="turnstile-guest" class="flex justify-center pt-1"></div>
+						{/if}
+
+						<button
+							type="submit"
+							disabled={guestSubmitting}
+							class="w-full rounded-2xl bg-[#2B2D30] px-5 py-3.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-[#1B1D1F] disabled:cursor-not-allowed disabled:opacity-50"
+						>
+							{guestSubmitting ? '驗證中…' : '繼續選擇服務與時段 →'}
+						</button>
+
+						<div class="flex flex-col gap-2 border-t border-[#EFEBE3] pt-4 text-xs text-[#848990]">
+							<p class="leading-relaxed">
+								小提醒：預約成功後請保存專屬管理連結；若您是官方 LINE 熟客，可從圖文選單直接開啟，免填資料。
+							</p>
+							<a href={resolve('/my-bookings')} class="w-fit font-medium text-[#B05E65] hover:underline">
+								已經預約，我要取消 →
+							</a>
+						</div>
+					</form>
+				</div>
 			</div>
 		{:else if !showBookingForm}
-			<div class="flex flex-col items-center justify-center py-20 text-gray-500">
+			<div class="bento-card flex flex-col items-center justify-center py-20 text-[#5E636A]">
 				<div
-					class="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[#3D6B54] border-t-transparent"
+					class="mb-4 h-9 w-9 animate-spin rounded-full border-[3px] border-[#5B85A6] border-t-transparent"
 				></div>
-				<p>LINE 登入載入中...</p>
+				<p class="text-sm font-medium">LINE 身分同步中...</p>
 			</div>
 		{:else}
 			{#if error}
-				<div class="mb-6 rounded-xl border border-red-100 bg-red-50 p-4 text-red-600">
-					<p class="font-medium">發生錯誤</p>
-					<p class="text-sm opacity-90">{error}</p>
+				<div class="bento-card mb-6 border-[#EBCFD2] bg-[#FAF0F1] p-4 text-[#B05E65]">
+					<p class="font-bold">發生錯誤</p>
+					<p class="mt-0.5 text-sm">{error}</p>
 				</div>
 			{/if}
-			<form method="POST" use:enhance={handleEnhance} class="space-y-8">
+
+			<form method="POST" use:enhance={handleEnhance} class="space-y-6">
 				<input type="hidden" name="authProvider" value={authProviderValue} />
 				<input type="hidden" name="accessToken" value={accessToken} />
 				<input type="hidden" name="guestPhone" value={guestPhone || webProfile?.phone || ''} />
@@ -620,124 +620,169 @@
 				<input type="hidden" name="servicesJson" value={servicesJsonValue} />
 				<input type="hidden" name="appointmentDate" value="{selectedDate}T{selectedTime}" />
 
-				<!-- Progress Indicator -->
-				<div class="mx-auto mb-8 flex max-w-xl items-center justify-between px-2">
-					{#each [1, 2, 3] as s}
-						<div class="flex flex-col items-center">
-							<div
-								class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors duration-300 {step >=
-								s
-									? 'bg-[#3D6B54] text-white'
-									: 'bg-gray-200 text-gray-400'}"
-							>
-								{s}
+				<!-- Progress Indicator Bento Strip -->
+				<div class="bento-card mx-auto max-w-2xl px-4 py-4 sm:px-6">
+					<div class="flex items-center justify-between">
+						{#each [1, 2, 3] as s}
+							<div class="flex items-center gap-2.5">
+								<div
+									class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all duration-300 {step > s
+										? 'bg-[#EDF3F8] text-[#3F6686] ring-1 ring-[#C9DAE8]'
+										: step === s
+											? 'bg-[#2B2D30] text-white shadow-xs ring-4 ring-[#E5E0D8]'
+											: 'bg-[#F4F0E8] text-[#848990]'}"
+								>
+									{#if step > s}
+										<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+											<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+										</svg>
+									{:else}
+										{s}
+									{/if}
+								</div>
+								<span
+									class="text-xs font-medium sm:text-sm {step >= s ? 'text-[#2B2D30]' : 'text-[#848990]'}"
+								>
+									{s === 1 ? '選擇服務' : s === 2 ? '選擇日期' : '選擇時段'}
+								</span>
 							</div>
-							<span
-								class="mt-2 text-xs font-medium {step >= s ? 'text-[#3D6B54]' : 'text-gray-400'}"
-							>
-								{s === 1 ? '選擇服務' : s === 2 ? '選擇日期' : '選擇時間'}
-							</span>
-						</div>
-						{#if s < 3}
-							<div
-								class="mx-2 h-[2px] flex-1 {step > s
-									? 'bg-[#3D6B54]'
-									: 'bg-gray-200'} transition-colors duration-300"
-							></div>
-						{/if}
-					{/each}
+							{#if s < 3}
+								<div
+									class="mx-2 h-0.5 flex-1 rounded-full transition-colors duration-300 sm:mx-4 {step > s
+										? 'bg-[#5B85A6]'
+										: 'bg-[#E5E0D8]'}"
+								></div>
+							{/if}
+						{/each}
+					</div>
 				</div>
 
-				<!-- Step 1: Party size + Services -->
+				<!-- Step 1: Party size + Categorized Services -->
 				{#if step === 1}
-					<div in:fade={{ duration: 200 }}>
+					<div class="space-y-6" in:fade={{ duration: 200 }}>
 						<!-- Party size selector -->
-						<div class="mb-6">
-							<h2 class="mb-3 flex items-center gap-2 text-lg font-semibold">
-								<span class="inline-block h-5 w-1 rounded-full bg-[#3D6B54]"></span>
-								幾位一起來？
-							</h2>
-							<div class="grid max-w-md grid-cols-5 gap-2">
-								{#each [1, 2, 3, 4, 5] as n}
-									<button
-										type="button"
-										on:click={() => handlePartySizeChange(n)}
-										class="w-full rounded-xl border py-2.5 text-sm font-medium transition-all duration-200 {partySize ===
-										n
-											? 'border-[#3D6B54] bg-[#3D6B54] text-white shadow-md'
-											: 'border-gray-200 bg-white text-gray-600 hover:border-[#3D6B54]'}"
-									>
-										{n}人
-									</button>
-								{/each}
-							</div>
-						</div>
-
-						<!-- Service selection per person -->
-						{#each Array(partySize) as _, i}
-							<div class="mb-6" in:slide={{ duration: 200 }}>
-								{#if partySize > 1}
-									<h3 class="mb-3 flex items-center gap-2 text-base font-semibold text-[#454a48]">
-										<span
-											class="flex h-6 w-6 items-center justify-center rounded-full bg-[#f1ebe4] text-xs font-bold text-[#3D6B54]"
-											>{i + 1}</span
+						<section class="bento-card p-5 sm:p-6">
+							<div class="flex flex-wrap items-center justify-between gap-3">
+								<div>
+									<h2 class="text-lg font-bold text-[#2B2D30]">幾位一起來？</h2>
+									<p class="mt-0.5 text-xs text-[#5E636A]">支援 1 至 5 位同行，系統會加總所需時長</p>
+								</div>
+								<div class="grid w-full grid-cols-5 gap-1.5 rounded-2xl bg-[#F4F0E8] p-1 sm:w-auto sm:min-w-[300px]">
+									{#each [1, 2, 3, 4, 5] as n}
+										<button
+											type="button"
+											on:click={() => handlePartySizeChange(n)}
+											class="rounded-xl py-2 text-sm font-medium transition-all duration-200 {partySize === n
+												? 'bg-[#2B2D30] text-white shadow-xs'
+												: 'text-[#5E636A] hover:bg-white/70 hover:text-[#2B2D30]'}"
 										>
-										第 {i + 1} 位
-										{#if selectedServices[i]}
-											<span class="ml-auto text-xs font-normal text-[#3D6B54]"
-												>已選：{selectedServices[i]!.name}</span
-											>
-										{/if}
-									</h3>
-								{:else}
-									<h2 class="mb-4 flex items-center gap-2 text-lg font-semibold">
-										<span class="inline-block h-5 w-1 rounded-full bg-[#3D6B54]"></span>
-										請選擇服務項目
-									</h2>
-								{/if}
-
-								<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-									{#each services as item}
-										<label class="group cursor-pointer">
-											<input
-												type="radio"
-												name="_service_{i}"
-												value={item.name}
-												class="peer hidden"
-												on:change={() => {
-													selectedServices[i] = item;
-													selectedServices = [...selectedServices];
-												}}
-												checked={selectedServices[i]?.name === item.name}
-											/>
-											<div
-												class="flex min-h-[5rem] flex-col justify-center rounded-2xl border
-                              border-gray-200 bg-white p-4 text-center
-                              transition-all duration-200 peer-checked:border-[#3D6B54] peer-checked:bg-[#3D6B54] peer-checked:text-white peer-checked:shadow-md hover:border-[#3D6B54]"
-											>
-												<span class="font-medium">{item.name}</span>
-												<span
-													class="mt-1 text-xs {selectedServices[i]?.name === item.name
-														? 'text-white/80'
-														: 'text-gray-400 group-hover:text-gray-500'}">{item.desc}</span
-												>
-											</div>
-										</label>
+											{n}人
+										</button>
 									{/each}
 								</div>
 							</div>
+						</section>
+
+						<!-- Service selection per person -->
+						{#each Array(partySize) as _, i}
+							<section class="bento-card p-5 sm:p-6" in:slide={{ duration: 200 }}>
+								<div class="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#EFEBE3] pb-3.5">
+									{#if partySize > 1}
+										<h3 class="flex items-center gap-2.5 text-base font-bold text-[#2B2D30]">
+											<span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#EDF3F8] text-xs font-bold text-[#3F6686]">
+												{i + 1}
+											</span>
+											第 {i + 1} 位服務項目
+										</h3>
+									{:else}
+										<h2 class="text-lg font-bold text-[#2B2D30]">請選擇服務項目</h2>
+									{/if}
+
+									{#if selectedServices[i]}
+										<span class="inline-flex items-center gap-1.5 rounded-full border border-[#C9DAE8] bg-[#EDF3F8] px-3 py-1 text-xs font-medium text-[#3F6686]">
+											已選：{selectedServices[i]!.name}（{selectedServices[i]!.desc}）
+										</span>
+									{:else}
+										<span class="text-xs text-[#848990]">請從下方分類挑選一項</span>
+									{/if}
+								</div>
+
+								<div class="space-y-6">
+									{#each serviceGroups as group}
+										<div>
+											<div class="mb-2.5 flex items-center gap-2">
+												<span
+													class="h-2 w-2 rounded-full"
+													style="background-color: {group.accent}"
+													aria-hidden="true"
+												></span>
+												<span class="text-xs font-bold tracking-[0.14em]" style="color: {group.ink}">
+													{group.label}
+												</span>
+												<span class="text-xs text-[#848990]">· {group.note}</span>
+											</div>
+
+											<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+												{#each group.items as item}
+													{@const isPicked = selectedServices[i]?.name === item.name}
+													<label class="group cursor-pointer">
+														<input
+															type="radio"
+															name="_service_{i}"
+															value={item.name}
+															class="peer hidden"
+															on:change={() => {
+																selectedServices[i] = item;
+																selectedServices = [...selectedServices];
+															}}
+															checked={isPicked}
+														/>
+														<div
+															class="relative flex min-h-[5.25rem] flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200 {isPicked
+																? 'text-white shadow-sm'
+																: 'border-[#E5E0D8] bg-[#FCFBF8] text-[#2B2D30] hover:bg-white'}"
+															style={isPicked
+																? `background-color: ${group.ink}; border-color: ${group.ink};`
+																: ''}
+														>
+															<div class="flex items-start justify-between gap-1.5">
+																<span class="text-sm font-medium leading-snug">{item.name}</span>
+																{#if isPicked}
+																	<span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/25 text-white">
+																		<svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+																			<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+																		</svg>
+																	</span>
+																{/if}
+															</div>
+															<span
+																class="mt-2 inline-block w-fit rounded-full px-2 py-0.5 text-[11px] font-medium"
+																style={isPicked
+																	? 'background-color: rgba(255,255,255,0.2); color: #FFFFFF;'
+																	: `background-color: ${group.wash}; color: ${group.ink};`}
+															>
+																{item.desc}
+															</span>
+														</div>
+													</label>
+												{/each}
+											</div>
+										</div>
+									{/each}
+								</div>
+							</section>
 						{/each}
 
 						{#if allServicesSelected && partySize > 1}
 							<div
-								class="mb-4 rounded-2xl border border-[#dce6d8] bg-[#eef2ea]/92 px-4 py-3 text-sm text-[#3D6B54]"
+								class="rounded-2xl border border-[#C9DAE8] bg-[#EDF3F8] px-5 py-3.5 text-sm font-medium text-[#3F6686]"
 								in:fade={{ duration: 150 }}
 							>
-								共 {partySize} 人・預計 {totalDuration} 分鐘
+								已選齊 {partySize} 位項目：{serviceSummary} ・ 預計總時長 {totalDuration} 分鐘
 							</div>
 						{/if}
 
-						<div class="mt-2 flex justify-end">
+						<div class="flex justify-end pt-1">
 							<button
 								type="button"
 								disabled={!allServicesSelected}
@@ -745,9 +790,9 @@
 									step = 2;
 									window.scrollTo(0, 0);
 								}}
-								class="rounded-xl bg-[#2B2D30] px-6 py-3 font-medium text-white shadow-sm transition-all hover:bg-black hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+								class="rounded-2xl bg-[#2B2D30] px-7 py-3.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-[#1B1D1F] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-45"
 							>
-								下一步
+								下一步：選擇日期 →
 							</button>
 						</div>
 					</div>
@@ -755,186 +800,203 @@
 
 				<!-- Step 2: Date -->
 				{#if step === 2}
-					<div in:fade={{ duration: 200 }}>
-						<div class="mb-4 flex items-center justify-between">
-							<h2 class="flex items-center gap-2 text-lg font-semibold">
-								<span class="inline-block h-5 w-1 rounded-full bg-[#3D6B54]"></span>
-								選擇日期
-							</h2>
-							<button
-								type="button"
-								class="text-sm text-gray-500 underline hover:text-black"
-								on:click={() => {
-									step = 1;
-									window.scrollTo(0, 0);
-								}}>更改服務</button
-							>
-						</div>
-
-						<div class="mb-6 grid gap-6 lg:grid-cols-2 lg:items-start">
-						<div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-							{#if partySize > 1}
-								<div class="mb-1 flex items-center justify-between">
-									<span class="text-sm text-gray-500">已選服務（{partySize}人）</span>
-									<span class="text-xs font-medium text-[#3D6B54]">共 {totalDuration} 分鐘</span>
+					<div class="space-y-6" in:fade={{ duration: 200 }}>
+						<div class="grid gap-6 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
+							<!-- Left: Booking Summary Card -->
+							<aside class="bento-card p-6 lg:sticky lg:top-24">
+								<div class="flex items-center justify-between gap-2">
+									<span class="inline-flex items-center gap-1.5 rounded-full border border-[#C9DAE8] bg-[#EDF3F8] px-3 py-1 text-xs font-medium text-[#3F6686]">
+										預約摘要
+									</span>
+									<button
+										type="button"
+										class="text-xs font-medium text-[#3F6686] hover:underline"
+										on:click={() => {
+											step = 1;
+											window.scrollTo(0, 0);
+										}}
+									>
+										更改服務
+									</button>
 								</div>
-								<p class="text-sm font-medium text-[#2B2D30]">{serviceSummary}</p>
-							{:else}
-								<div class="flex items-center justify-between">
-									<span class="text-gray-500">已選服務</span>
-									<span class="font-medium"
-										>{selectedServices[0]?.name}
-										<span class="ml-1 text-xs text-gray-400">({selectedServices[0]?.desc})</span
-										></span
-									>
-								</div>
-							{/if}
-						</div>
 
-						<div class="mb-6 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-							<!-- month nav -->
-							<div class="mb-3 flex items-center justify-between">
-								<button
-									type="button"
-									on:click={calPrevMonth}
-									disabled={!canCalPrev}
-									aria-label="上個月"
-									class="rounded-lg p-1.5 text-[#3F4348] transition-colors hover:bg-[#f4efe8] disabled:opacity-30"
-								>
-									<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-										><path
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											stroke-width="2"
-											d="M15 19l-7-7 7-7"
-										/></svg
+								<div class="mt-4 space-y-3 border-t border-[#EFEBE3] pt-4 text-sm">
+									<div class="flex items-start justify-between gap-3">
+										<span class="text-[#848990]">預約人數</span>
+										<span class="font-medium text-[#2B2D30]">{partySize} 位</span>
+									</div>
+									<div class="flex items-start justify-between gap-3">
+										<span class="shrink-0 text-[#848990]">已選服務</span>
+										<span class="text-right font-medium text-[#2B2D30]">
+											{partySize > 1 ? serviceSummary : selectedServices[0]?.name}
+										</span>
+									</div>
+									<div class="flex items-center justify-between gap-3">
+										<span class="text-[#848990]">預估時長</span>
+										<span class="rounded-full bg-[#EDF3F8] px-2.5 py-0.5 text-xs font-medium text-[#3F6686]">
+											約 {totalDuration} 分鐘
+										</span>
+									</div>
+									<div class="flex items-center justify-between gap-3 border-t border-[#EFEBE3] pt-3">
+										<span class="text-[#848990]">目前選擇日期</span>
+										<span class="font-bold text-[#2B2D30]">{formatSelectedDateDisplay(selectedDate)}</span>
+									</div>
+								</div>
+
+								{#if selectedDateClosures.length > 0}
+									<div class="mt-4 rounded-xl border border-[#C9DAE8] bg-[#EDF3F8] px-3.5 py-2.5 text-xs text-[#3F6686]">
+										部分時段公休原因：{selectedDateClosures.map((c) => c.reason).join('、')}
+									</div>
+								{/if}
+							</aside>
+
+							<!-- Right: Calendar Card -->
+							<section class="bento-card p-5 sm:p-6">
+								<div class="mb-4 flex items-center justify-between">
+									<h2 class="text-lg font-bold text-[#2B2D30]">選擇預約日期</h2>
+									<span class="text-xs text-[#848990]">可預約未來 30 天內</span>
+								</div>
+
+								<!-- month nav -->
+								<div class="mb-4 flex items-center justify-between rounded-2xl bg-[#F9F7F3] px-3 py-2">
+									<button
+										type="button"
+										on:click={calPrevMonth}
+										disabled={!canCalPrev}
+										aria-label="上個月"
+										class="rounded-xl p-1.5 text-[#5E636A] transition-colors hover:bg-white hover:text-[#2B2D30] disabled:opacity-30"
 									>
-								</button>
-								<span class="text-sm font-semibold text-[#454a48]">{calMonthLabel}</span>
-								<button
-									type="button"
-									on:click={calNextMonth}
-									disabled={!canCalNext}
-									aria-label="下個月"
-									class="rounded-lg p-1.5 text-[#3F4348] transition-colors hover:bg-[#f4efe8] disabled:opacity-30"
-								>
-									<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-										><path
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											stroke-width="2"
-											d="M9 5l7 7-7 7"
-										/></svg
+										<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+										</svg>
+									</button>
+									<span class="text-sm font-bold text-[#2B2D30]">{calMonthLabel}</span>
+									<button
+										type="button"
+										on:click={calNextMonth}
+										disabled={!canCalNext}
+										aria-label="下個月"
+										class="rounded-xl p-1.5 text-[#5E636A] transition-colors hover:bg-white hover:text-[#2B2D30] disabled:opacity-30"
 									>
-								</button>
-							</div>
-							<!-- weekday header -->
-							<div class="mb-1 grid grid-cols-7 text-center text-xs font-medium text-[#6E747A]">
-								{#each WEEKDAY_LABELS as label}
-									<div class="py-1">{label}</div>
-								{/each}
-							</div>
-							<!-- days -->
-							<div class="grid grid-cols-7 gap-1">
-								{#each calendarRows as row}
-									{#each row as day}
-										{#if day === null}
-											<div></div>
-										{:else}
-											{@const ds = calDateStr(day)}
-											{@const past = isDatePast(day)}
-											{@const sunday = isSunday(day)}
-											{@const beyond = isBeyondRange(day)}
-											{@const fullClosure = closureList.find(
-												(c) => c.date === ds && !c.startTime && !c.endTime
-											)}
-											{@const hasTimeClosure = closureList.some(
-												(c) => c.date === ds && c.startTime && c.endTime
-											)}
-											{@const disabled = past || sunday || beyond || !!fullClosure}
-											{#if disabled}
-												<div
-													class="flex h-12 w-full flex-col items-center justify-center rounded-lg text-sm
-													{fullClosure ? 'bg-[#f0e0d8]' : sunday ? 'bg-gray-50' : ''} cursor-not-allowed"
-												>
-													<span
-														class={fullClosure
-															? 'text-[#A3565E]/60'
-															: sunday
-																? 'text-[#c49286]/50'
-																: 'text-gray-300'}>{day}</span
-													>
-													{#if fullClosure}
-														<span class="mt-0.5 text-[8px] leading-none text-[#A3565E]">休</span>
-													{/if}
-												</div>
-											{:else}
-												<button
-													type="button"
-													on:click={() => (selectedDate = ds)}
-													class="flex h-12 w-full flex-col items-center justify-center rounded-lg text-sm transition-all
-													{selectedDate === ds
-														? 'bg-[#3D6B54] font-semibold text-white shadow-sm'
-														: hasTimeClosure
-															? 'bg-[#E7F0F6] text-[#454a48] hover:bg-[#d5e0e8]'
-															: ds === todayStr
-																? 'font-semibold text-[#3D6B54] ring-1 ring-[#3D6B54]/40 hover:bg-[#f4efe8]'
-																: 'text-[#454a48] hover:bg-[#f4efe8]'}"
-												>
-													<span>{day}</span>
-													{#if hasTimeClosure}
-														<span
-															class="mt-0.5 rounded-sm px-1 text-[8px] leading-tight {selectedDate ===
-															ds
-																? 'bg-white/20 text-white/80'
-																: 'bg-[#E7F0F6] text-[#3E6482]'}">部分休</span
-														>
-													{/if}
-												</button>
-											{/if}
-										{/if}
+										<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+										</svg>
+									</button>
+								</div>
+
+								<!-- weekday header -->
+								<div class="mb-2 grid grid-cols-7 text-center text-xs font-medium text-[#848990]">
+									{#each WEEKDAY_LABELS as label}
+										<div class="py-1">{label}</div>
 									{/each}
-								{/each}
-							</div>
-							<!-- legend -->
-							<div
-								class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-[#6E747A]"
-							>
-								<span class="flex items-center gap-1"
-									><span class="inline-block h-2.5 w-2.5 rounded-sm bg-[#3D6B54]"></span>已選</span
-								>
-								<span class="flex items-center gap-1"
-									><span
-										class="inline-block h-2.5 w-2.5 rounded-sm bg-[#F8EFE4] ring-1 ring-[#e6d3c8]"
-									></span>公休</span
-								>
-								<span class="flex items-center gap-1"
-									><span class="inline-block h-2.5 w-2.5 rounded-sm bg-gray-50 ring-1 ring-gray-200"
-									></span>週日</span
-								>
-							</div>
-						</div>
+								</div>
+
+								<!-- days -->
+								<div class="grid grid-cols-7 gap-1.5">
+									{#each calendarRows as row}
+										{#each row as day}
+											{#if day === null}
+												<div></div>
+											{:else}
+												{@const ds = calDateStr(day)}
+												{@const past = isDatePast(day)}
+												{@const sunday = isSunday(day)}
+												{@const beyond = isBeyondRange(day)}
+												{@const fullClosure = closureList.find(
+													(c) => c.date === ds && !c.startTime && !c.endTime
+												)}
+												{@const hasTimeClosure = closureList.some(
+													(c) => c.date === ds && c.startTime && c.endTime
+												)}
+												{@const disabled = past || sunday || beyond || !!fullClosure}
+												{#if disabled}
+													<div
+														class="flex h-12 w-full cursor-not-allowed flex-col items-center justify-center rounded-xl text-sm {fullClosure
+															? 'bg-[#FAF0F1]'
+															: sunday
+																? 'bg-[#F9F7F3]'
+																: ''}"
+													>
+														<span
+															class={fullClosure
+																? 'font-medium text-[#B05E65]/70'
+																: sunday
+																	? 'text-[#C5C0B8]'
+																	: 'text-[#D6D1C9]'}
+														>
+															{day}
+														</span>
+														{#if fullClosure}
+															<span class="mt-0.5 text-[9px] leading-none font-medium text-[#B05E65]">休</span>
+														{/if}
+													</div>
+												{:else}
+													<button
+														type="button"
+														on:click={() => (selectedDate = ds)}
+														class="flex h-12 w-full flex-col items-center justify-center rounded-xl text-sm transition-all {selectedDate === ds
+															? 'bg-[#2B2D30] font-bold text-white shadow-xs'
+															: hasTimeClosure
+																? 'bg-[#EDF3F8] font-medium text-[#3F6686] hover:bg-[#E1ECF5]'
+																: ds === todayStr
+																	? 'font-bold text-[#3F6686] ring-1 ring-[#5B85A6]/60 hover:bg-[#EDF3F8]'
+																	: 'text-[#2B2D30] hover:bg-[#F4F0E8]'}"
+													>
+														<span>{day}</span>
+														{#if hasTimeClosure}
+															<span
+																class="mt-0.5 rounded-full px-1 text-[9px] leading-tight {selectedDate === ds
+																	? 'bg-white/25 text-white'
+																	: 'text-[#3F6686]'}"
+															>
+																部分休
+															</span>
+														{/if}
+													</button>
+												{/if}
+											{/if}
+										{/each}
+									{/each}
+								</div>
+
+								<!-- legend -->
+								<div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-[#EFEBE3] pt-3 text-xs text-[#5E636A]">
+									<span class="flex items-center gap-1.5">
+										<span class="inline-block h-2.5 w-2.5 rounded-full bg-[#2B2D30]"></span>已選日期
+									</span>
+									<span class="flex items-center gap-1.5">
+										<span class="inline-block h-2.5 w-2.5 rounded-full border border-[#C9DAE8] bg-[#EDF3F8]"></span>部分時段休息
+									</span>
+									<span class="flex items-center gap-1.5">
+										<span class="inline-block h-2.5 w-2.5 rounded-full border border-[#EBCFD2] bg-[#FAF0F1]"></span>公休
+									</span>
+									<span class="flex items-center gap-1.5">
+										<span class="inline-block h-2.5 w-2.5 rounded-full border border-[#E5E0D8] bg-[#F9F7F3]"></span>週日固定休
+									</span>
+								</div>
+							</section>
 						</div>
 
-						<div class="mt-8 flex items-center justify-between">
+						<div class="flex items-center justify-between pt-2">
 							<button
 								type="button"
 								on:click={() => {
 									step = 1;
 									window.scrollTo(0, 0);
 								}}
-								class="px-6 py-3 font-medium text-gray-500 transition-colors hover:text-black"
-								>上一步</button
+								class="rounded-2xl border border-[#E5E0D8] bg-white px-5 py-3 text-sm font-medium text-[#5E636A] transition-colors hover:bg-[#F4F0E8] hover:text-[#2B2D30]"
 							>
+								← 上一步
+							</button>
 							<button
 								type="button"
 								on:click={() => {
 									step = 3;
 									window.scrollTo(0, 0);
 								}}
-								class="rounded-xl bg-[#2B2D30] px-6 py-3 font-medium text-white shadow-sm transition-all hover:bg-black hover:shadow-md"
+								class="rounded-2xl bg-[#2B2D30] px-7 py-3.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-[#1B1D1F] hover:shadow-md"
 							>
-								下一步
+								下一步：選擇時段 →
 							</button>
 						</div>
 					</div>
@@ -942,66 +1004,119 @@
 
 				<!-- Step 3: Time & Submit -->
 				{#if step === 3}
-					<div in:fade={{ duration: 200 }}>
-						<div class="mb-4 flex items-center justify-between">
-							<h2 class="flex items-center gap-2 text-lg font-semibold">
-								<span class="inline-block h-5 w-1 rounded-full bg-[#3D6B54]"></span>
-								選擇時段
-							</h2>
+					<div class="space-y-5" in:fade={{ duration: 200 }}>
+						<!-- Summary header pill -->
+						<div class="bento-card flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+							<div class="flex flex-wrap items-center gap-2 text-sm">
+								<span class="rounded-full border border-[#C9DAE8] bg-[#EDF3F8] px-3 py-1 text-xs font-medium text-[#3F6686]">
+									{formatSelectedDateDisplay(selectedDate)}
+								</span>
+								<span class="font-medium text-[#2B2D30]">
+									{partySize > 1 ? `${partySize}人・${serviceSummary}` : selectedServices[0]?.name}
+								</span>
+								<span class="text-xs text-[#848990]">（約 {totalDuration} 分鐘）</span>
+							</div>
 							<button
 								type="button"
-								class="text-sm text-gray-500 underline hover:text-black"
+								class="text-xs font-medium text-[#3F6686] hover:underline"
 								on:click={() => {
 									step = 2;
 									window.scrollTo(0, 0);
-								}}>更改日期</button
+								}}
 							>
+								更改日期
+							</button>
 						</div>
 
-						{#if partySize > 1}
-							<div
-								class="mb-4 rounded-2xl border border-[#dce6d8] bg-[#eef2ea]/92 px-4 py-3 text-sm text-[#3D6B54]"
-							>
-								{partySize}人・{serviceSummary}・共 {totalDuration} 分鐘
+						<!-- Time Slots Card -->
+						<section class="bento-card space-y-6 p-5 sm:p-6">
+							<div>
+								<h2 class="text-lg font-bold text-[#2B2D30]">選擇預約時段</h2>
+								<p class="mt-0.5 text-xs text-[#5E636A]">反灰線段代表已滿或時段長度不足，可點選白色可約時段</p>
 							</div>
-						{/if}
 
-						<div class="mb-8 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-							{#each availableSlots as slot}
-								{#if slot.available}
-									<label class="cursor-pointer">
-										<input
-											type="radio"
-											name="_time"
-											value={slot.time}
-											class="peer hidden"
-											on:change={() => (selectedTime = slot.time)}
-											checked={selectedTime === slot.time}
-										/>
-										<div
-											class="rounded-xl border border-gray-200 bg-white py-3 text-center
-                                font-medium transition-all duration-200 peer-checked:border-[#2B2D30]
-                                peer-checked:bg-[#2B2D30] peer-checked:text-white peer-checked:shadow-md hover:border-[#3D6B54]"
-										>
-											{formatTime12h(slot.time)}
-										</div>
-									</label>
-								{:else}
-									<div
-										class="flex cursor-not-allowed items-center justify-center rounded-xl border border-gray-100 bg-gray-50 py-3 text-center text-sm text-gray-300 line-through decoration-gray-300"
-									>
-										{formatTime12h(slot.time)}
+							{#if morningSlots.length > 0}
+								<div>
+									<p class="mb-2.5 flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] text-[#3F6686]">
+										<span class="h-1.5 w-1.5 rounded-full bg-[#5B85A6]"></span>
+										上午時段
+									</p>
+									<div class="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+										{#each morningSlots as slot}
+											{#if slot.available}
+												<label class="cursor-pointer">
+													<input
+														type="radio"
+														name="_time"
+														value={slot.time}
+														class="peer hidden"
+														on:change={() => (selectedTime = slot.time)}
+														checked={selectedTime === slot.time}
+													/>
+													<div
+														class="rounded-xl border border-[#E5E0D8] bg-white py-3 text-center text-sm font-medium text-[#2B2D30] transition-all duration-150 peer-checked:border-[#2B2D30] peer-checked:bg-[#2B2D30] peer-checked:text-white peer-checked:shadow-xs hover:border-[#5B85A6] hover:bg-[#EDF3F8]/60"
+													>
+														{formatTime12h(slot.time)}
+													</div>
+												</label>
+											{:else}
+												<div
+													class="flex cursor-not-allowed items-center justify-center rounded-xl border border-[#EFEBE3] bg-[#F4F0E8]/70 py-3 text-center text-sm text-[#B5B0A8] line-through"
+												>
+													{formatTime12h(slot.time)}
+												</div>
+											{/if}
+										{/each}
 									</div>
-								{/if}
-							{/each}
+								</div>
+							{/if}
+
+							<div>
+								<p class="mb-2.5 flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] text-[#B2723E]">
+									<span class="h-1.5 w-1.5 rounded-full bg-[#DB9B66]"></span>
+									下午・晚間時段
+								</p>
+								<div class="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+									{#each afternoonSlots as slot}
+										{#if slot.available}
+											<label class="cursor-pointer">
+												<input
+													type="radio"
+													name="_time"
+													value={slot.time}
+													class="peer hidden"
+													on:change={() => (selectedTime = slot.time)}
+													checked={selectedTime === slot.time}
+												/>
+												<div
+													class="rounded-xl border border-[#E5E0D8] bg-white py-3 text-center text-sm font-medium text-[#2B2D30] transition-all duration-150 peer-checked:border-[#2B2D30] peer-checked:bg-[#2B2D30] peer-checked:text-white peer-checked:shadow-xs hover:border-[#5B85A6] hover:bg-[#EDF3F8]/60"
+												>
+													{formatTime12h(slot.time)}
+												</div>
+											</label>
+										{:else}
+											<div
+												class="flex cursor-not-allowed items-center justify-center rounded-xl border border-[#EFEBE3] bg-[#F4F0E8]/70 py-3 text-center text-sm text-[#B5B0A8] line-through"
+											>
+												{formatTime12h(slot.time)}
+											</div>
+										{/if}
+									{/each}
+								</div>
+							</div>
+						</section>
+
+						<div class="flex items-start gap-2.5 rounded-2xl border border-[#ECD6BF] bg-[#FBF3EA] px-4 py-3.5 text-sm text-[#B2723E]">
+							<svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+								<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+							</svg>
+							<span>溫馨提醒：若超過預約時間 10 分鐘，預約將不予保留。</span>
 						</div>
 
-						<p class="rounded-xl bg-[#F8EFE4] px-4 py-3 text-sm leading-relaxed text-[#3F4348]">
-							若超過預約時間 10 分鐘，預約將不予保留。
-						</p>
-
+						<!-- Sticky Bottom Bar -->
+						<div class="h-20"></div>
 						<div
-							class="fixed right-4 bottom-4 left-4 z-20 mx-auto flex max-w-5xl items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"
+							class="fixed right-4 bottom-4 left-4 z-20 mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-2xl border border-[#E5E0D8] bg-white/95 p-3.5 shadow-[0_18px_40px_-14px_rgba(43,45,48,0.2)] backdrop-blur-md sm:px-5"
 						>
 							<button
 								type="button"
@@ -1009,31 +1124,40 @@
 									step = 2;
 									window.scrollTo(0, 0);
 								}}
-								class="px-4 py-3 font-medium text-gray-500 transition-colors hover:text-black"
-								>返回</button
+								class="rounded-xl border border-[#E5E0D8] bg-[#F9F7F3] px-4 py-3 text-sm font-medium text-[#5E636A] transition-colors hover:bg-[#F4F0E8] hover:text-[#2B2D30]"
 							>
+								返回
+							</button>
+							<div class="hidden min-w-0 flex-1 text-center text-xs text-[#5E636A] sm:block">
+								{#if selectedTime}
+									<span class="font-medium text-[#2B2D30]">
+										{formatSelectedDateDisplay(selectedDate)} · {formatTime12h(selectedTime)}
+									</span>
+								{:else}
+									<span>請點選一個可預約時段</span>
+								{/if}
+							</div>
 							<button
 								type="submit"
 								disabled={!selectedTime || !canSubmitBooking || isSubmitting}
-								class="ml-4 flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#3D6B54] px-8 py-3 font-medium text-white shadow-md transition-all hover:bg-[#325844] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+								class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#2B2D30] px-6 py-3 text-sm font-medium text-white shadow-sm transition-all hover:bg-[#1B1D1F] disabled:cursor-not-allowed disabled:opacity-45 sm:flex-none sm:px-8"
 							>
 								{#if isSubmitting}
 									<div
 										class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
 									></div>
-									預約中...
+									<span>預約送出中...</span>
 								{:else}
-									確認預約
+									<span>確認預約</span>
 								{/if}
 							</button>
 						</div>
-						<div class="h-16"></div>
 					</div>
 				{/if}
 			</form>
 		{/if}
 	</main>
-</div>
+</SitePage>
 
 <style>
 	.marquee-track {
@@ -1062,7 +1186,7 @@
 	.marquee-inner span {
 		flex: none;
 		min-width: 100cqi;
-		padding-inline: 1.5rem 2.5rem;
+		padding-inline: 1.25rem 2.5rem;
 	}
 
 	@keyframes announcement-marquee {

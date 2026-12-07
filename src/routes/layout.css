@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 
@@ -7,25 +7,73 @@
 	--font-serif: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 
+:root {
+	/* 60% Warm Neutral Canvas */
+	--bg-canvas: #f9f7f3;
+	--bg-card: #ffffff;
+	--bg-muted: #f4f0e8;
+	--border-sand: #e5e0d8;
+	--border-hairline: #efebe3;
+	--ink-primary: #2b2d30;
+	--ink-secondary: #5e636a;
+	--ink-muted: #848990;
+
+	/* 40% Five-Color Morandi Module Palette (base / deep high-contrast / wash / border) */
+	--morandi-blue: #5b85a6;
+	--morandi-blue-deep: #3f6686;
+	--morandi-blue-wash: #edf3f8;
+	--morandi-blue-border: #c9dae8;
+
+	--morandi-mocha: #9a8472;
+	--morandi-mocha-deep: #735e4d;
+	--morandi-mocha-wash: #f6f1ec;
+	--morandi-mocha-border: #e3d7cb;
+
+	--morandi-coral: #d4848a;
+	--morandi-coral-deep: #b05e65;
+	--morandi-coral-wash: #faf0f1;
+	--morandi-coral-border: #ebcfd2;
+
+	--morandi-apricot: #db9b66;
+	--morandi-apricot-deep: #b2723e;
+	--morandi-apricot-wash: #fbf3ea;
+	--morandi-apricot-border: #ecd6bf;
+
+	--morandi-lavender: #8e82b5;
+	--morandi-lavender-deep: #6a5d93;
+	--morandi-lavender-wash: #f2eff9;
+	--morandi-lavender-border: #d7d0ea;
+}
+
 html {
 	font-family: var(--font-sans);
+	scroll-behavior: smooth;
 }
 
 body {
-	background: #f9f7f3;
-	color: #2b2d30;
-	font-weight: 500;
+	background-color: var(--bg-canvas);
+	color: var(--ink-primary);
+	font-weight: 400;
+	padding-top: 4px;
 	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 }
 
+/* 頁頂 4px 五色彩帶 */
 body::before {
 	content: '';
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 60;
 	display: block;
 	height: 4px;
+	width: 100%;
 	background: linear-gradient(
 		90deg,
-		#5b85a6 0 20%,
-		#5e947a 20% 40%,
+		#5b85a6 0% 20%,
+		#9a8472 20% 40%,
 		#d4848a 40% 60%,
 		#db9b66 60% 80%,
 		#8e82b5 80% 100%
@@ -36,10 +84,79 @@ body::before {
 	font-weight: 700;
 }
 
+/* 極淡的多點水彩柔光暈背景 */
 .salon-shell {
 	background:
-		radial-gradient(circle at 8% 0%, rgba(91, 133, 166, 0.16), transparent 34%),
-		radial-gradient(circle at 96% 12%, rgba(219, 155, 102, 0.16), transparent 30%),
-		radial-gradient(circle at 72% 100%, rgba(142, 130, 181, 0.12), transparent 32%),
+		radial-gradient(circle at 6% 4%, rgba(91, 133, 166, 0.11), transparent 34%),
+		radial-gradient(circle at 94% 8%, rgba(219, 155, 102, 0.11), transparent 30%),
+		radial-gradient(circle at 86% 52%, rgba(212, 132, 138, 0.08), transparent 32%),
+		radial-gradient(circle at 18% 88%, rgba(154, 132, 114, 0.1), transparent 34%),
+		radial-gradient(circle at 76% 96%, rgba(142, 130, 181, 0.1), transparent 32%),
 		#f9f7f3;
+}
+
+/* 暖白編輯感 Bento 卡片與柔和陰影 */
+.bento-card {
+	background-color: var(--bg-card);
+	border: 1px solid var(--border-sand);
+	border-radius: 22px;
+	box-shadow: 0 10px 30px -14px rgba(43, 45, 48, 0.08);
+}
+
+.bento-card-hover {
+	transition:
+		transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+		box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+		border-color 200ms ease;
+}
+
+.bento-card-hover:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 18px 40px -18px rgba(43, 45, 48, 0.12);
+}
+
+/* Accessible focus ring */
+:where(a, button, summary, input, select, textarea):focus-visible {
+	outline: 2px solid #5b85a6;
+	outline-offset: 2px;
+}
+
+/* Modern native <dialog> backdrop & scroll containment */
+dialog:modal {
+	overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+	background: rgba(43, 45, 48, 0.38);
+	backdrop-filter: blur(4px);
+}
+
+/* Modern <details> FAQ accordion */
+.faq-accordion details > summary {
+	list-style: none;
+}
+
+.faq-accordion details > summary::-webkit-details-marker {
+	display: none;
+}
+
+.faq-accordion details::details-content {
+	interpolate-size: allow-keywords;
+	overflow: clip;
+	contain: layout;
+}
+
+.faq-accordion details:not([open])::details-content {
+	block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.faq-accordion details::details-content {
+		transition: block-size, content-visibility, display;
+		transition-duration: 0.25s;
+		transition-timing-function: ease-in-out;
+		transition-behavior: allow-discrete;
+	}
 }
