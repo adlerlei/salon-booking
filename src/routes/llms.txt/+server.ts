@@ -1,6 +1,7 @@
 import { absoluteUrl, publicPages, SITE_ADDRESS, SITE_DESCRIPTION, SITE_NAME } from '$lib/seo';
 import { salonServices } from '$lib/services';
-import { listPublishedArticles } from '$lib/server/news';
+import { listPublishedArticles, type ArticleRecord } from '$lib/server/news';
+import type { RequestHandler } from './$types';
 
 const pageLines = publicPages
 	.map((page) => `- [${page.title}](${absoluteUrl(page.path)}): ${page.detail}`)
@@ -8,7 +9,7 @@ const pageLines = publicPages
 
 const serviceLines = salonServices.map((service) => `- ${service.name}（${service.desc}）`).join('\n');
 
-export const GET = async ({ platform }) => {
+export const GET: RequestHandler = async ({ platform }) => {
 	let articles = '';
 	try {
 		const published = await listPublishedArticles(platform);
@@ -16,7 +17,7 @@ export const GET = async ({ platform }) => {
 			articles =
 				'\n## 已發布專欄\n\n' +
 				published
-					.map((article) => `- [${article.title}](${absoluteUrl(`/column/${article.slug}`)}): ${article.excerpt}`)
+					.map((article: ArticleRecord) => `- [${article.title}](${absoluteUrl(`/column/${article.slug}`)}): ${article.excerpt}`)
 					.join('\n') +
 				'\n';
 		}

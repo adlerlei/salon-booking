@@ -1,6 +1,6 @@
 # JO造型髮藝 — 改版任務與解法
 
-版本對應：現行線上 `0.2.15`（與 `package.json` 相同）  
+版本對應：現行線上 `0.2.16`（與 `package.json` 相同）  
 分支：`main`／`develop`  
 正式網址：`https://jo-salon.jianyinlyu.com`（Pages 預設網址 `https://salon-booking-1uu.pages.dev` 仍可用）  
 原則：一套預約系統、兩種入口；LINE 圖文選單與熟客預約流程維持可用。
@@ -90,6 +90,12 @@
 ## 尚未完成
 
 （目前無）
+
+## `0.2.16` 已完成
+
+- [x] 重新繪製 3 張 4:3 霧面黏土公仔插畫（首頁、服務項目、常見問題），統一霧霾藍裙裝與暖木系柔光構圖，並調整為完整 4:3 呈現不裁切
+- [x] 修正 `src/routes/llms.txt/+server.ts` 型別標註，使 `npm run check` 達 0 錯誤 0 警告
+- [x] 清理專案內未使用的元件與舊圖片（`PagePhoto.svelte`、`hair-texture.jpg`、`salon-still.jpg`、`salon-interior.jpg`）
 
 ## `0.2.15` 已完成
 

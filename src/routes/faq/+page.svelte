@@ -103,7 +103,7 @@
 					<img
 						src="/images/mascot-faq.jpg"
 						alt="黏土公仔抱著圓靠墊"
-						class="h-48 w-full object-cover object-[50%_22%] sm:h-52"
+						class="aspect-[4/3] w-full object-cover"
 					/>
 				</figure>
 			</div>

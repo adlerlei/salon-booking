@@ -46,7 +46,7 @@
 					<img
 						src="/images/mascot-services.jpg"
 						alt="黏土公仔站在毛巾凳旁"
-						class="h-52 w-full object-cover object-[50%_22%] sm:h-56"
+						class="aspect-[4/3] w-full object-cover"
 					/>
 				</figure>
 			</div>
