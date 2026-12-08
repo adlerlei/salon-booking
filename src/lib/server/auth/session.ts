@@ -1,6 +1,7 @@
 import type { AuthIdentity, AuthProvider } from './types';
 
 const USER_SESSION_COOKIE = 'salon_user_session';
+const ADMIN_SESSION_COOKIE = 'salon_admin_session';
 const SESSION_VERSION = 'v2';
 
 type SessionEnv = Pick<Env, 'LINE_SESSION_SECRET'>;
@@ -53,7 +54,7 @@ const sign = async (value: string, secret: string) => {
 };
 
 const isAuthProvider = (value: unknown): value is AuthProvider =>
-	value === 'line' || value === 'guest';
+	value === 'line' || value === 'guest' || value === 'admin_password';
 
 export const createAuthSession = async (identity: AuthIdentity, env: Env | undefined) => {
 	const payload = {
@@ -133,6 +134,7 @@ export const readUserSession = async (sessionValue: string | undefined, env: Env
 };
 
 export const userSessionCookieName = USER_SESSION_COOKIE;
+export const adminSessionCookieName = ADMIN_SESSION_COOKIE;
 
 export const sessionCookieOptions = (url: URL) => ({
 	path: '/',

@@ -25,6 +25,8 @@ export const appointments = sqliteTable('appointments', {
 		.default('line'),
 	/** 訪客專屬管理／取消連結用；LINE 預約可為空 */
 	manageToken: text('manage_token').unique(),
+	stylistId: text('stylist_id'),
+	note: text('note'),
 	createdAt: integer('created_at', { mode: 'timestamp' }).$defaultFn(() => new Date())
 });
 
@@ -110,6 +112,79 @@ export const articles = sqliteTable('articles', {
 		.default('draft'),
 	publishedAt: text('published_at'),
 	createdBy: text('created_by').notNull(),
+	createdAt: integer('created_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	updatedAt: integer('updated_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export const shopSettings = sqliteTable('shop_settings', {
+	shopId: text('shop_id').primaryKey().default('default'),
+	name: text('name').notNull().default('JO造型髮藝'),
+	address: text('address').notNull().default('新北市泰山區福興二街72號'),
+	openTime: text('open_time').notNull().default('11:00'),
+	closeTime: text('close_time').notNull().default('21:00'),
+	enableLinePay: integer('enable_line_pay', { mode: 'boolean' }).notNull().default(false),
+	enableTransfer: integer('enable_transfer', { mode: 'boolean' }).notNull().default(false),
+	updatedAt: integer('updated_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export const stylists = sqliteTable('stylists', {
+	id: text('id')
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID()),
+	shopId: text('shop_id').notNull().default('default'),
+	name: text('name').notNull(),
+	isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+	sortOrder: integer('sort_order').notNull().default(0),
+	createdAt: integer('created_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	updatedAt: integer('updated_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export const catalogItems = sqliteTable('catalog_items', {
+	id: text('id')
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID()),
+	shopId: text('shop_id').notNull().default('default'),
+	itemType: text('item_type', { enum: ['service', 'product'] })
+		.notNull()
+		.default('service'),
+	category: text('category', { enum: ['cut', 'color', 'care', 'product'] })
+		.notNull()
+		.default('cut'),
+	name: text('name').notNull(),
+	durationMinutes: integer('duration_minutes').notNull().default(30),
+	defaultPrice: integer('default_price').notNull().default(0),
+	isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+	sortOrder: integer('sort_order').notNull().default(0),
+	createdAt: integer('created_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	updatedAt: integer('updated_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export const adminAccounts = sqliteTable('admin_accounts', {
+	id: text('id')
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID()),
+	shopId: text('shop_id').notNull().default('default'),
+	username: text('username').notNull().unique(),
+	displayName: text('display_name').notNull(),
+	passwordHash: text('password_hash').notNull(),
+	role: text('role', { enum: ['owner', 'staff'] })
+		.notNull()
+		.default('owner'),
+	isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
 	createdAt: integer('created_at', { mode: 'timestamp' })
 		.notNull()
 		.$defaultFn(() => new Date()),

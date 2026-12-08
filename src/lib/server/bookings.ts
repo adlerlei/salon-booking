@@ -1,9 +1,9 @@
 import { and, eq, gte } from 'drizzle-orm';
-import type { AuthIdentity } from '$lib/server/auth/types';
+import type { CustomerAuthIdentity } from '$lib/server/auth/types';
 import { appointments } from '$lib/server/db/schema';
 import { toTaipeiNowString } from '$lib/server/time';
 
-export const ownershipCondition = (auth: AuthIdentity) =>
+export const ownershipCondition = (auth: CustomerAuthIdentity) =>
 	and(eq(appointments.authProvider, auth.provider), eq(appointments.authSubject, auth.subject));
 
 /** 訪客：同一手機已有未來已確認預約則限制再約 */

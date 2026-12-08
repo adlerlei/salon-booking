@@ -11,6 +11,8 @@ declare global {
 		WEB_PUSH_VAPID_PUBLIC_KEY?: string;
 		WEB_PUSH_VAPID_PRIVATE_KEY?: string;
 		WEB_PUSH_VAPID_SUBJECT?: string;
+		ADMIN_USERNAME?: string;
+		ADMIN_PASSWORD?: string;
 	}
 
 	namespace App {
@@ -22,7 +24,8 @@ declare global {
 		}
 
 		interface Locals {
-			auth: import('$lib/server/auth/types').AuthIdentity | null;
+			auth: import('$lib/server/auth/types').CustomerAuthIdentity | null;
+			adminAuth: import('$lib/server/auth/types').AuthIdentity | null;
 			/** LINE 管理員白名單用；僅 provider=line 時有值 */
 			lineUserId: string | null;
 		}
