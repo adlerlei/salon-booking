@@ -1,11 +1,13 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
-	import { resolve } from '$app/paths';
 	import SitePage from '$lib/components/SitePage.svelte';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
 	import type { ActionData, PageData } from './$types';
 
 	export let data: PageData;
 	export let form: ActionData;
+	$: basePath = ((page.data?.shopContext as PublicShopContext | undefined)?.basePath) || '';
 
 	let cancelling = false;
 	let confirming = false;
@@ -130,7 +132,7 @@
 				{/if}
 
 				<a
-					href={resolve('/')}
+					href={shopHref(basePath, '/')}
 					class="mt-4 flex w-full items-center justify-center rounded-xl bg-[#2B2D30] px-4 py-3.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#1B1D1F]"
 				>
 					回到預約頁

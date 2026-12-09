@@ -21,7 +21,8 @@
 		ariaLabel,
 		surface = 'white',
 		size = 'md',
-		class: extraClass = ''
+		class: extraClass = '',
+		onchange
 	}: {
 		value: T;
 		options: readonly WarmSelectOption<T>[];
@@ -31,6 +32,7 @@
 		surface?: 'white' | 'cream';
 		size?: 'sm' | 'md';
 		class?: string;
+		onchange?: (value: T) => void;
 	} = $props();
 
 	const listboxId = `warm-select-${++nextSelectId}`;
@@ -110,6 +112,7 @@
 
 	function selectOption(opt: WarmSelectOption<T>) {
 		value = opt.value;
+		onchange?.(opt.value);
 		closeMenu(true);
 	}
 

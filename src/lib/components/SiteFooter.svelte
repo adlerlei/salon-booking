@@ -1,5 +1,12 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
+
+	const shop = $derived((page.data?.shopContext as PublicShopContext | undefined) ?? null);
+	const basePath = $derived(shop?.basePath || '');
+	const shopName = $derived(shop?.name || 'JO造型髮藝');
+	const shopAddress = $derived(shop?.address || '預約制美髮沙龍');
+	const monogram = $derived((shop?.name || 'JO').slice(0, 2).toUpperCase());
 </script>
 
 <footer class="mt-12 border-t border-[#E5E0D8] bg-white">
@@ -11,12 +18,14 @@
 					class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2B2D30] text-[11px] font-bold tracking-wider text-[#F9F7F3]"
 					aria-hidden="true"
 				>
-					JO
+					{monogram}
 				</span>
-				<p class="text-lg font-bold tracking-wide text-[#2B2D30]">JO造型髮藝</p>
+				<p class="text-lg font-bold tracking-wide text-[#2B2D30]">{shopName}</p>
 			</div>
 			<p class="mt-3 max-w-md text-sm leading-relaxed text-[#5E636A]">
-				新北市泰山區福興二街72號<br />
+				{#if shopAddress}
+					{shopAddress}<br />
+				{/if}
 				營業時間 11:00–21:00（週日公休）<br />
 				超過預約時間 10 分鐘，預約將不予保留。
 			</p>
@@ -32,19 +41,19 @@
 		<div class="text-sm">
 			<p class="text-xs font-bold tracking-[0.16em] text-[#735E4D]">預約服務</p>
 			<div class="mt-3 flex flex-col gap-2.5 text-[#5E636A]">
-				<a href={resolve('/')} class="transition-colors hover:text-[#2B2D30]">立即預約</a>
-				<a href={resolve('/my-bookings')} class="transition-colors hover:text-[#2B2D30]">取消預約</a>
-				<a href={resolve('/services')} class="transition-colors hover:text-[#2B2D30]">服務項目</a>
+				<a href={shopHref(basePath, '/')} class="transition-colors hover:text-[#2B2D30]">立即預約</a>
+				<a href={shopHref(basePath, '/my-bookings')} class="transition-colors hover:text-[#2B2D30]">取消預約</a>
+				<a href={shopHref(basePath, '/services')} class="transition-colors hover:text-[#2B2D30]">服務項目</a>
 			</div>
 		</div>
 
 		<div class="text-sm">
 			<p class="text-xs font-bold tracking-[0.16em] text-[#3F6686]">認識我們</p>
 			<div class="mt-3 flex flex-col gap-2.5 text-[#5E636A]">
-				<a href={resolve('/home')} class="transition-colors hover:text-[#2B2D30]">官網首頁</a>
-				<a href={resolve('/faq')} class="transition-colors hover:text-[#2B2D30]">常見問題</a>
-				<a href={resolve('/announcements')} class="transition-colors hover:text-[#2B2D30]">最新公告</a>
-				<a href={resolve('/column')} class="transition-colors hover:text-[#2B2D30]">髮藝專欄</a>
+				<a href={shopHref(basePath, '/home')} class="transition-colors hover:text-[#2B2D30]">官網首頁</a>
+				<a href={shopHref(basePath, '/faq')} class="transition-colors hover:text-[#2B2D30]">常見問題</a>
+				<a href={shopHref(basePath, '/announcements')} class="transition-colors hover:text-[#2B2D30]">最新公告</a>
+				<a href={shopHref(basePath, '/column')} class="transition-colors hover:text-[#2B2D30]">髮藝專欄</a>
 			</div>
 		</div>
 	</div>

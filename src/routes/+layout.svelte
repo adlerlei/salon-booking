@@ -8,14 +8,16 @@
 	let { children } = $props();
 
 	const path = $derived(page.url.pathname);
+	const isPlatformRoute = $derived(Boolean(page.data?.shopContext?.isPlatformRoute));
 	const showBusinessJsonLd = $derived(
-		path === '/' ||
-			path === '/home' ||
-			path === '/services' ||
-			path === '/faq' ||
-			path === '/announcements' ||
-			path === '/column' ||
-			path.startsWith('/column/')
+		!isPlatformRoute &&
+			(path === '/' ||
+				path === '/home' ||
+				path === '/services' ||
+				path === '/faq' ||
+				path === '/announcements' ||
+				path === '/column' ||
+				path.startsWith('/column/'))
 	);
 </script>
 

@@ -24,8 +24,14 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 # Cloudflare Types
 /worker-configuration.d.ts
-# SQLite
+# SQLite & Ubuntu server runtime
 *.db
+*.db-wal
+*.db-shm
+/data/
+/.sandbox-data/
+/.server.env
+/.backup.env
 
 # Cloudflare account migration backups (may contain customer data)
 /backups/

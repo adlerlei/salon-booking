@@ -1,7 +1,14 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import SitePage from '$lib/components/SitePage.svelte';
 	import { serviceGroups } from '$lib/services';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
+
+	const shop = $derived((page.data?.shopContext as PublicShopContext | undefined) ?? null);
+	const basePath = $derived(shop?.basePath || '');
+	const shopName = $derived(shop?.name || 'JO造型髮藝');
+	const shopAddress = $derived(shop?.address || '新北市泰山區福興二街72號');
+	const lineEnabled = $derived(shop?.lineEnabled ?? true);
 
 	function durationLabel(minutes: number) {
 		if (minutes % 60 === 0) return `${minutes / 60} 小時`;
@@ -18,10 +25,10 @@
 </script>
 
 <svelte:head>
-	<title>JO造型髮藝｜新北泰山美髮沙龍</title>
+	<title>{shopName}｜預約制美髮沙龍</title>
 	<meta
 		name="description"
-		content="JO造型髮藝位於新北市泰山區福興二街72號，提供剪髮、染燙、護髮與頭皮保養。可線上預約，營業時間 11:00–21:00（週日公休）。"
+		content="{shopName}{shopAddress ? `位於${shopAddress}，` : ' '}提供剪髮、染燙、護髮與頭皮保養。可線上預約，營業時間 11:00–21:00（週日公休）。"
 	/>
 </svelte:head>
 
@@ -32,7 +39,7 @@
 			<div>
 				<div class="inline-flex items-center gap-2 rounded-full border border-[#E5E0D8] bg-white px-3.5 py-1.5 text-xs font-medium text-[#5E636A]">
 					<span class="h-1.5 w-1.5 rounded-full bg-[#5B85A6]" aria-hidden="true"></span>
-					新北泰山 · 預約制美髮沙龍
+					{shopName} · 預約制美髮沙龍
 				</div>
 
 				<h1 class="mt-4 max-w-xl text-4xl leading-[1.18] font-bold tracking-tight text-[#2B2D30] sm:text-5xl">
@@ -41,12 +48,16 @@
 				</h1>
 
 				<p class="mt-5 max-w-lg text-base leading-relaxed text-[#5E636A] md:text-lg">
-					熟客從官方 LINE 圖文選單即可一鍵預約；新朋友在網頁填寫姓名與手機就能立即預訂，不必先加入好友。
+					{#if lineEnabled}
+						熟客從官方 LINE 圖文選單即可一鍵預約；新朋友在網頁填寫姓名與手機就能立即預訂，不必先加入好友。
+					{:else}
+						不用下載 App 或加入好友，在網頁填寫姓名與手機就能立即預約時段，完成後馬上取得專屬管理連結。
+					{/if}
 				</p>
 
 				<div class="mt-7 flex flex-wrap items-center gap-3">
 					<a
-						href={resolve('/')}
+						href={shopHref(basePath, '/')}
 						class="inline-flex items-center gap-2 rounded-2xl bg-[#2B2D30] px-6 py-3.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-[#1B1D1F] hover:shadow-md"
 					>
 						<span>立即線上預約</span>
@@ -55,7 +66,7 @@
 						</svg>
 					</a>
 					<a
-						href={resolve('/services')}
+						href={shopHref(basePath, '/services')}
 						class="inline-flex items-center rounded-2xl border border-[#E5E0D8] bg-white px-6 py-3.5 text-sm font-medium text-[#2B2D30] transition-colors hover:bg-[#F4F0E8]"
 					>
 						查看服務項目
@@ -73,7 +84,7 @@
 					</span>
 					<span class="inline-flex items-center gap-1.5">
 						<span class="h-1.5 w-1.5 rounded-full bg-[#8E82B5]" aria-hidden="true"></span>
-						LINE / 網頁雙入口同步
+						{lineEnabled ? 'LINE / 網頁雙入口同步' : '網頁免登入快速預約'}
 					</span>
 				</div>
 			</div>
@@ -138,24 +149,26 @@
 							</svg>
 						</span>
 					</div>
-					<p class="mt-4 text-lg font-bold text-[#2B2D30]">新北市泰山區福興二街72號</p>
+					<p class="mt-4 text-lg font-bold text-[#2B2D30]">{shopAddress || '預約制美髮工作室'}</p>
 					<p class="mt-2 text-sm leading-relaxed text-[#5E636A]">
-						鄰近泰山區主要生活圈，建議提前 5 分鐘抵達準備造型諮詢。
+						建議提前 5 分鐘抵達門市準備造型諮詢。
 					</p>
 				</div>
-				<div class="mt-4 border-t border-[#EFEBE3] pt-3">
-					<a
-						href="https://maps.google.com/?q=新北市泰山區福興二街72號"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="inline-flex items-center gap-1 text-sm font-medium text-[#B2723E] transition-opacity hover:opacity-80"
-					>
-						<span>開啟 Google 地圖導覽</span>
-						<svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-							<path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-						</svg>
-					</a>
-				</div>
+				{#if shopAddress}
+					<div class="mt-4 border-t border-[#EFEBE3] pt-3">
+						<a
+							href={`https://maps.google.com/?q=${encodeURIComponent(shopAddress)}`}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex items-center gap-1 text-sm font-medium text-[#B2723E] transition-opacity hover:opacity-80"
+						>
+							<span>開啟 Google 地圖導覽</span>
+							<svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+								<path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+							</svg>
+						</a>
+					</div>
+				{/if}
 			</article>
 
 			<!-- 遲到規定 (Coral, 2 cols) -->
@@ -177,43 +190,45 @@
 					</p>
 				</div>
 				<div class="mt-4 border-t border-[#EFEBE3] pt-3">
-					<a href={resolve('/faq')} class="inline-flex items-center gap-1 text-sm font-medium text-[#B05E65] hover:opacity-80">
+					<a href={shopHref(basePath, '/faq')} class="inline-flex items-center gap-1 text-sm font-medium text-[#B05E65] hover:opacity-80">
 						閱讀常見問題 →
 					</a>
 				</div>
 			</article>
 
-			<!-- LINE 熟客 (Warm Mocha, 2 cols) -->
-			<article class="bento-card flex flex-col justify-between p-6 lg:col-span-2">
-				<div>
-					<div class="flex items-center justify-between gap-3">
-						<span class="inline-flex items-center gap-1.5 rounded-full border border-[#E3D7CB] bg-[#F6F1EC] px-3 py-1 text-xs font-medium text-[#735E4D]">
-							LINE 熟客
-						</span>
-						<span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F1EC] text-[#735E4D]" aria-hidden="true">
-							<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
-							</svg>
-						</span>
+			{#if lineEnabled}
+				<!-- LINE 熟客 (Warm Mocha, 2 cols) -->
+				<article class="bento-card flex flex-col justify-between p-6 lg:col-span-2">
+					<div>
+						<div class="flex items-center justify-between gap-3">
+							<span class="inline-flex items-center gap-1.5 rounded-full border border-[#E3D7CB] bg-[#F6F1EC] px-3 py-1 text-xs font-medium text-[#735E4D]">
+								LINE 熟客
+							</span>
+							<span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F1EC] text-[#735E4D]" aria-hidden="true">
+								<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+									<path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+								</svg>
+							</span>
+						</div>
+						<h2 class="mt-4 text-lg font-bold text-[#2B2D30]">圖文選單直接預約</h2>
+						<p class="mt-2 text-sm leading-relaxed text-[#5E636A]">
+							從官方 LINE 開啟自動帶入身分，不用再次輸入姓名與聯絡資訊。
+						</p>
 					</div>
-					<h2 class="mt-4 text-lg font-bold text-[#2B2D30]">圖文選單直接預約</h2>
-					<p class="mt-2 text-sm leading-relaxed text-[#5E636A]">
-						從官方 LINE 開啟自動帶入身分，不用再次輸入姓名與聯絡資訊。
-					</p>
-				</div>
-				<div class="mt-4 border-t border-[#EFEBE3] pt-3">
-					<a href={resolve('/')} class="inline-flex items-center gap-1 text-sm font-medium text-[#735E4D] hover:opacity-80">
-						開啟預約頁面 →
-					</a>
-				</div>
-			</article>
+					<div class="mt-4 border-t border-[#EFEBE3] pt-3">
+						<a href={shopHref(basePath, '/')} class="inline-flex items-center gap-1 text-sm font-medium text-[#735E4D] hover:opacity-80">
+							開啟預約頁面 →
+						</a>
+					</div>
+				</article>
+			{/if}
 
-			<!-- 網頁訪客 (Lavender, 2 cols) -->
-			<article class="bento-card flex flex-col justify-between p-6 lg:col-span-2">
+			<!-- 網頁訪客 -->
+			<article class={`bento-card flex flex-col justify-between p-6 ${lineEnabled ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
 				<div>
 					<div class="flex items-center justify-between gap-3">
 						<span class="inline-flex items-center gap-1.5 rounded-full border border-[#D7D0EA] bg-[#F2EFF9] px-3 py-1 text-xs font-medium text-[#6A5D93]">
-							網頁訪客
+							網頁預約
 						</span>
 						<span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F2EFF9] text-[#6A5D93]" aria-hidden="true">
 							<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -227,14 +242,14 @@
 					</p>
 				</div>
 				<div class="mt-4 border-t border-[#EFEBE3] pt-3">
-					<a href={resolve('/')} class="inline-flex items-center gap-1 text-sm font-medium text-[#6A5D93] hover:opacity-80">
-						前往訪客預約 →
+					<a href={shopHref(basePath, '/')} class="inline-flex items-center gap-1 text-sm font-medium text-[#6A5D93] hover:opacity-80">
+						前往線上預約 →
 					</a>
 				</div>
 			</article>
 
-			<!-- 取消預約 (Coral/Lavender, 2 cols) -->
-			<article class="bento-card flex flex-col justify-between p-6 md:col-span-2 lg:col-span-2">
+			<!-- 取消預約 -->
+			<article class={`bento-card flex flex-col justify-between p-6 md:col-span-2 ${lineEnabled ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
 				<div>
 					<div class="flex items-center justify-between gap-3">
 						<span class="inline-flex items-center gap-1.5 rounded-full border border-[#EBCFD2] bg-[#FAF0F1] px-3 py-1 text-xs font-medium text-[#B05E65]">
@@ -248,11 +263,11 @@
 					</div>
 					<h2 class="mt-4 text-lg font-bold text-[#2B2D30]">隨時線上取消與釋出</h2>
 					<p class="mt-2 text-sm leading-relaxed text-[#5E636A]">
-						LINE 熟客與同瀏覽器訪客可直接前往取消；若更換裝置請使用預約成功頁的專屬連結。
+						同瀏覽器訪客可直接前往取消；若更換裝置請使用預約成功頁的專屬連結。
 					</p>
 				</div>
 				<div class="mt-4 border-t border-[#EFEBE3] pt-3">
-					<a href={resolve('/my-bookings')} class="inline-flex items-center gap-1 text-sm font-medium text-[#B05E65] hover:opacity-80">
+					<a href={shopHref(basePath, '/my-bookings')} class="inline-flex items-center gap-1 text-sm font-medium text-[#B05E65] hover:opacity-80">
 						前往取消預約 →
 					</a>
 				</div>
@@ -270,7 +285,7 @@
 					</p>
 				</div>
 				<a
-					href={resolve('/services')}
+					href={shopHref(basePath, '/services')}
 					class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E0D8] bg-white px-4 py-2 text-sm font-medium text-[#2B2D30] transition-colors hover:bg-[#F4F0E8]"
 				>
 					<span>完整服務價目時長</span>
@@ -281,7 +296,7 @@
 			<div class="mt-6 grid gap-5 md:grid-cols-3">
 				{#each serviceGroups as group}
 					<a
-						href="{resolve('/services')}#{group.id}"
+						href="{shopHref(basePath, '/services')}#{group.id}"
 						class="bento-card bento-card-hover group flex flex-col overflow-hidden"
 					>
 						<div class="h-1.5 w-full" style="background-color: {group.accent}"></div>

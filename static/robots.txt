@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-
-Disallow: /admin
-Disallow: /api/
-Disallow: /manage/
-
-Sitemap: https://jo-salon.jianyinlyu.com/sitemap.xml

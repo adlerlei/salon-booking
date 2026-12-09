@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import JsonLd from '$lib/components/JsonLd.svelte';
 	import SitePage from '$lib/components/SitePage.svelte';
 	import { articleJsonLd } from '$lib/seo';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
+	$: basePath = ((page.data?.shopContext as PublicShopContext | undefined)?.basePath) || '';
 
 	const formatDate = (value: string | null) => {
 		if (!value) return '';
@@ -34,7 +36,7 @@
 <SitePage current="column">
 	<main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
 		<a
-			href={resolve('/column')}
+			href={shopHref(basePath, '/column')}
 			class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E0D8] bg-white px-4 py-2 text-sm font-medium text-[#5E636A] transition-colors hover:bg-[#F4F0E8] hover:text-[#2B2D30]"
 		>
 			← 返回髮藝專欄

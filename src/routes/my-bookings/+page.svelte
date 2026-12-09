@@ -1,11 +1,15 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import { fade, slide } from 'svelte/transition';
-	import { resolve } from '$app/paths';
 	import SitePage from '$lib/components/SitePage.svelte';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	const shop = $derived((page.data?.shopContext as PublicShopContext | undefined) ?? null);
+	const basePath = $derived(shop?.basePath || '');
+	const lineEnabled = $derived(shop?.lineEnabled ?? true);
 
 	let profile = $state<{ displayName?: string; pictureUrl?: string } | null>(null);
 	let accessToken = $state('');
@@ -33,7 +37,7 @@
 			throw new Error('缺少 LINE access token，請重新登入後再試。');
 		}
 
-		const res = await fetch('/api/auth/session', {
+		const res = await fetch(shopHref(basePath, '/api/auth/session'), {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ accessToken })
@@ -46,7 +50,7 @@
 
 	const fetchBookings = async () => {
 		try {
-			const res = await fetch('/api/bookings');
+			const res = await fetch(shopHref(basePath, '/api/bookings'));
 			const json = (await res.json()) as { bookings: any[] };
 			bookings = json.bookings || [];
 		} catch (err) {
@@ -64,6 +68,12 @@
 		if (data.auth?.provider === 'line' || data.auth?.provider === 'guest') {
 			authMode = data.auth.provider === 'line' ? 'line' : 'web';
 			await fetchBookings();
+		}
+
+		if (!lineEnabled) {
+			authMode = 'web';
+			loading = false;
+			return;
 		}
 
 		try {
@@ -99,7 +109,7 @@
 		cancelNotice = '';
 		cancelNoticeIsError = false;
 		try {
-			const res = await fetch('/api/bookings', {
+			const res = await fetch(shopHref(basePath, '/api/bookings'), {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ appointmentId })
@@ -265,7 +275,7 @@
 					>
 						<p class="font-medium">{cancelNotice}</p>
 						{#if !cancelNoticeIsError}
-							<a href={resolve('/')} class="mt-2 inline-flex font-medium text-[#2B2D30] underline">
+							<a href={shopHref(basePath, '/')} class="mt-2 inline-flex font-medium text-[#2B2D30] underline">
 								重新預約其他時段 →
 							</a>
 						{/if}
@@ -356,13 +366,13 @@
 
 				<div class="mt-8 flex flex-wrap gap-3">
 					<a
-						href={resolve('/')}
+						href={shopHref(basePath, '/')}
 						class="rounded-2xl bg-[#2B2D30] px-6 py-3 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#1B1D1F]"
 					>
 						前往線上預約
 					</a>
 					<a
-						href={resolve('/home')}
+						href={shopHref(basePath, '/home')}
 						class="rounded-2xl border border-[#E5E0D8] bg-white px-6 py-3 text-sm font-medium text-[#2B2D30] transition-colors hover:bg-[#F4F0E8]"
 					>
 						回到官網首頁

@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAdmin } from '$lib/server/admin';
+import { requireAdmin, requireOwner } from '$lib/server/admin';
 import { listCustomers } from '$lib/server/customers';
 import {
 	createTransaction,
@@ -17,10 +17,14 @@ export const GET: RequestHandler = async ({ locals, platform, url }) => {
 	const date = url.searchParams.get('date') ?? undefined;
 	const month = url.searchParams.get('month') ?? undefined;
 
+	const stylistIdFilter =
+		authResult.actor.role === 'stylist' ? (authResult.actor.stylistId ?? '') : undefined;
+
 	try {
 		const report = await getPosDashboardReport(platform, authResult.actor.shopId, {
 			date,
-			month
+			month,
+			stylistIdFilter
 		});
 		return json({ success: true, report });
 	} catch (err) {
@@ -55,6 +59,13 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 		return json({ success: false, message: '請傳入正確的結帳資料格式' }, { status: 400 });
 	}
 
+	const stylistIdFilter =
+		authResult.actor.role === 'stylist' ? (authResult.actor.stylistId ?? '') : undefined;
+	const enforcedStylistId =
+		authResult.actor.role === 'stylist' && authResult.actor.stylistId
+			? authResult.actor.stylistId
+			: body.stylistId;
+
 	try {
 		const transaction = await createTransaction(
 			platform,
@@ -64,7 +75,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 				lineUserId: body.lineUserId,
 				customerName: body.customerName,
 				customerPhone: body.customerPhone,
-				stylistId: body.stylistId,
+				stylistId: enforcedStylistId,
 				paymentMethod: body.paymentMethod ?? 'cash',
 				adjustment: body.adjustment,
 				note: body.note,
@@ -78,7 +89,8 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 		const [report, customers] = await Promise.all([
 			getPosDashboardReport(platform, authResult.actor.shopId, {
 				date: body.reportDate,
-				month: body.reportMonth
+				month: body.reportMonth,
+				stylistIdFilter
 			}),
 			listCustomers(platform, authResult.actor.shopId)
 		]);
@@ -91,7 +103,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 };
 
 export const PATCH: RequestHandler = async ({ request, locals, platform }) => {
-	const authResult = await requireAdmin(locals, platform);
+	const authResult = await requireOwner(locals, platform);
 	if ('error' in authResult) return authResult.error;
 
 	let body: {

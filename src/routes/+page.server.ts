@@ -1,4 +1,5 @@
-import { getDbErrorMessage, initDb } from '$lib/server/db';
+import { getDbErrorMessage, getShopMetaSafe, initDb } from '$lib/server/db';
+import { getShopSettings } from '$lib/server/shop';
 import { appointments, closures } from '$lib/server/db/schema';
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { verifyLineAccessToken } from '$lib/server/auth/line';
@@ -32,11 +33,13 @@ const timeToMinutes = (timeStr: string) => {
 const createManageToken = () => crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', '');
 
 export const load = async ({ platform, locals }) => {
+	const shopId = locals.shopId || 'default';
+	const shopMeta = getShopMetaSafe(platform, shopId);
 	try {
-		const db = initDb(platform);
+		const db = initDb(platform, shopId);
 		const today = toTaipeiNowString().split('T')[0];
 
-		const [allAppointments, allClosures, bookingAnnouncements] = await Promise.all([
+		const [allAppointments, allClosures, bookingAnnouncements, shopSettings] = await Promise.all([
 			db
 				.select({
 					appointmentDate: appointments.appointmentDate,
@@ -53,7 +56,8 @@ export const load = async ({ platform, locals }) => {
 				})
 				.from(closures)
 				.where(gte(closures.date, today)),
-			listActiveAnnouncements(platform, true)
+			listActiveAnnouncements(platform, true),
+			getShopSettings(platform, shopId).catch(() => null)
 		]);
 
 		return {
@@ -62,6 +66,11 @@ export const load = async ({ platform, locals }) => {
 			announcements: bookingAnnouncements,
 			loadError: '',
 			auth: locals.auth,
+			lineEnabled: locals.lineEnabled,
+			shopBasePath: locals.shopBasePath || '',
+			shopSlug: locals.shopSlug || shopMeta.slug,
+			shopName: shopSettings?.name || shopMeta.name,
+			shopAddress: shopSettings?.address || '',
 			turnstileSiteKey: getTurnstileSiteKey(platform?.env),
 			turnstileEnabled: isTurnstileConfigured(platform?.env)
 		};
@@ -73,6 +82,11 @@ export const load = async ({ platform, locals }) => {
 			announcements: [],
 			loadError: getDbErrorMessage(err, '系統資料載入失敗，請稍後再試。'),
 			auth: locals.auth,
+			lineEnabled: locals.lineEnabled,
+			shopBasePath: locals.shopBasePath || '',
+			shopSlug: locals.shopSlug || shopMeta.slug,
+			shopName: shopMeta.name,
+			shopAddress: '',
 			turnstileSiteKey: getTurnstileSiteKey(platform?.env),
 			turnstileEnabled: isTurnstileConfigured(platform?.env)
 		};

@@ -181,9 +181,10 @@ export const adminAccounts = sqliteTable('admin_accounts', {
 	username: text('username').notNull().unique(),
 	displayName: text('display_name').notNull(),
 	passwordHash: text('password_hash').notNull(),
-	role: text('role', { enum: ['owner', 'staff'] })
+	role: text('role', { enum: ['owner', 'stylist', 'staff'] })
 		.notNull()
 		.default('owner'),
+	stylistId: text('stylist_id'),
 	isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
 	createdAt: integer('created_at', { mode: 'timestamp' })
 		.notNull()
