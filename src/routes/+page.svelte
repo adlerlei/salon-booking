@@ -554,7 +554,7 @@
 								autocomplete="name"
 								placeholder="例如：王小明"
 								bind:value={guestName}
-								class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FCFBF8] px-4 py-3 text-sm text-[#2B2D30] placeholder:text-[#848990] focus:border-[#5B85A6] focus:bg-white focus:ring-2 focus:ring-[#5B85A6]/15 focus:outline-none"
+								class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FCFBF8] px-4 py-3 text-sm text-[#2B2D30] placeholder:text-[#848990] focus:border-[#9A8472] focus:bg-white focus:ring-2 focus:ring-[#9A8472]/15 focus:outline-none"
 								required
 							/>
 						</label>
@@ -567,7 +567,7 @@
 								autocomplete="tel"
 								placeholder="09xxxxxxxx"
 								bind:value={guestPhone}
-								class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FCFBF8] px-4 py-3 text-sm text-[#2B2D30] placeholder:text-[#848990] focus:border-[#5B85A6] focus:bg-white focus:ring-2 focus:ring-[#5B85A6]/15 focus:outline-none"
+								class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FCFBF8] px-4 py-3 text-sm text-[#2B2D30] placeholder:text-[#848990] focus:border-[#9A8472] focus:bg-white focus:ring-2 focus:ring-[#9A8472]/15 focus:outline-none"
 								required
 							/>
 						</label>

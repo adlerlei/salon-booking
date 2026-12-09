@@ -12,7 +12,7 @@ import {
 	isValidTaiwanMobile,
 	normalizeTaiwanMobile
 } from '$lib/server/auth/guest';
-import type { AuthIdentity, AuthProvider } from '$lib/server/auth/types';
+import type { BookingSource, CustomerAuthIdentity } from '$lib/server/auth/types';
 import { countFutureConfirmedByPhone } from '$lib/server/bookings';
 import { notifyAdminsAboutNewBooking } from '$lib/server/notifications';
 import { listActiveAnnouncements } from '$lib/server/news';
@@ -89,17 +89,17 @@ const resolveIdentityFromForm = async ({
 	url
 }: {
 	data: FormData;
-	existingAuth: AuthIdentity | null;
+	existingAuth: CustomerAuthIdentity | null;
 	platform: App.Platform | undefined;
 	cookies: import('@sveltejs/kit').Cookies;
 	url: URL;
-}): Promise<{ identity: AuthIdentity } | { error: string }> => {
-	const authProvider = (data.get('authProvider') as AuthProvider | '') || '';
+}): Promise<{ identity: CustomerAuthIdentity } | { error: string }> => {
+	const authProvider = (data.get('authProvider') as BookingSource | '') || '';
 	const accessToken = (data.get('accessToken') as string) || '';
 	const guestPhoneRaw = (data.get('guestPhone') as string) || '';
 	const guestName = ((data.get('guestName') as string) || '').trim();
 
-	let identity: AuthIdentity | null = null;
+	let identity: CustomerAuthIdentity | null = null;
 
 	if (authProvider === 'line' || (!authProvider && accessToken)) {
 		if (!accessToken) return { error: '缺少 LINE 驗證資訊' };

@@ -1,14 +1,23 @@
 import type { Handle } from '@sveltejs/kit';
-import { readAuthSession, userSessionCookieName } from '$lib/server/auth/session';
+import {
+	adminSessionCookieName,
+	readAuthSession,
+	userSessionCookieName
+} from '$lib/server/auth/session';
 
 export const handle: Handle = async ({ event, resolve }) => {
-	const identity = await readAuthSession(
-		event.cookies.get(userSessionCookieName),
-		event.platform?.env
-	);
+	const [userIdentity, adminIdentity] = await Promise.all([
+		readAuthSession(event.cookies.get(userSessionCookieName), event.platform?.env),
+		readAuthSession(event.cookies.get(adminSessionCookieName), event.platform?.env)
+	]);
 
-	event.locals.auth = identity;
-	event.locals.lineUserId = identity?.provider === 'line' ? identity.subject : null;
+	event.locals.auth =
+		userIdentity && (userIdentity.provider === 'line' || userIdentity.provider === 'guest')
+			? { ...userIdentity, provider: userIdentity.provider }
+			: null;
+	event.locals.adminAuth =
+		adminIdentity && adminIdentity.provider === 'admin_password' ? adminIdentity : null;
+	event.locals.lineUserId = event.locals.auth?.provider === 'line' ? event.locals.auth.subject : null;
 
 	const response = await resolve(event);
 
