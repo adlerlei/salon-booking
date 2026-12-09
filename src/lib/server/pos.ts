@@ -1,7 +1,12 @@
 import { and, desc, eq, gte, inArray, isNotNull, lte, or } from 'drizzle-orm';
 import { DEFAULT_SHOP_ID } from '$lib/server/admin';
+import {
+	findOrCreateCustomerForCheckout,
+	normalizePhone,
+	recalculateCustomerMetrics
+} from '$lib/server/customers';
 import { initDb } from '$lib/server/db';
-import { stylists, transactionItems, transactions } from '$lib/server/db/schema';
+import { appointments, stylists, transactionItems, transactions } from '$lib/server/db/schema';
 import { getTaipeiNowParts, toTaipeiDateString } from '$lib/server/time';
 
 export type PaymentMethod = 'cash' | 'line_pay' | 'transfer';
@@ -159,6 +164,8 @@ export const createTransaction = async (
 	platform: Readonly<App.Platform> | undefined,
 	input: {
 		appointmentId?: string | null;
+		customerId?: string | null;
+		lineUserId?: string | null;
 		customerName?: string;
 		customerPhone?: string | null;
 		stylistId?: string | null;
@@ -275,17 +282,39 @@ export const createTransaction = async (
 		typeof input.customerName === 'string' && input.customerName.trim()
 			? input.customerName.trim()
 			: '現場客';
-	const cleanPhone =
-		typeof input.customerPhone === 'string' && input.customerPhone.trim()
-			? input.customerPhone.trim()
-			: null;
+
+	let appointmentLineUserId: string | null = null;
+	let appointmentPhone: string | null = null;
+	if (cleanAppointmentId) {
+		const [apptRow] = await db
+			.select({ lineUserId: appointments.lineUserId, phone: appointments.phone })
+			.from(appointments)
+			.where(eq(appointments.id, cleanAppointmentId))
+			.limit(1);
+		appointmentLineUserId = apptRow?.lineUserId ?? null;
+		appointmentPhone = apptRow?.phone ?? null;
+	}
+
+	const cleanPhone = normalizePhone(input.customerPhone) || normalizePhone(appointmentPhone);
+	const resolvedLineUserId =
+		(typeof input.lineUserId === 'string' && input.lineUserId.trim()
+			? input.lineUserId.trim()
+			: null) || appointmentLineUserId;
 	const cleanNote =
 		typeof input.note === 'string' && input.note.trim() ? input.note.trim() : null;
+
+	const linkedCustomerId = await findOrCreateCustomerForCheckout(platform, shopId, {
+		customerId: input.customerId,
+		lineUserId: resolvedLineUserId,
+		phone: cleanPhone,
+		name: cleanCustomerName
+	});
 
 	await db.insert(transactions).values({
 		id: txId,
 		shopId,
 		appointmentId: cleanAppointmentId,
+		customerId: linkedCustomerId,
 		customerName: cleanCustomerName,
 		customerPhone: cleanPhone,
 		stylistId: cleanStylistId,
@@ -320,6 +349,10 @@ export const createTransaction = async (
 	// D1 limit: 100 SQL bound params per query (10 cols * 6 rows = 60 params)
 	for (let i = 0; i < itemInsertRows.length; i += 6) {
 		await db.insert(transactionItems).values(itemInsertRows.slice(i, i + 6));
+	}
+
+	if (linkedCustomerId) {
+		await recalculateCustomerMetrics(platform, shopId, linkedCustomerId);
 	}
 
 	const [createdTx] = await db
@@ -363,6 +396,10 @@ export const voidTransaction = async (
 			voidedAt: new Date()
 		})
 		.where(and(eq(transactions.id, transactionId), eq(transactions.shopId, shopId)));
+
+	if (existing.customerId) {
+		await recalculateCustomerMetrics(platform, shopId, existing.customerId);
+	}
 
 	return existing;
 };

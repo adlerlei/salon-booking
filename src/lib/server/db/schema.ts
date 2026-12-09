@@ -199,6 +199,7 @@ export const transactions = sqliteTable('transactions', {
 		.$defaultFn(() => crypto.randomUUID()),
 	shopId: text('shop_id').notNull().default('default'),
 	appointmentId: text('appointment_id'),
+	customerId: text('customer_id'),
 	customerName: text('customer_name').notNull().default('現場客'),
 	customerPhone: text('customer_phone'),
 	stylistId: text('stylist_id'),
@@ -240,4 +241,26 @@ export const transactionItems = sqliteTable('transaction_items', {
 	quantity: integer('quantity').notNull().default(1),
 	unitPrice: integer('unit_price').notNull().default(0),
 	lineTotal: integer('line_total').notNull().default(0)
+});
+
+export const customers = sqliteTable('customers', {
+	id: text('id')
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID()),
+	shopId: text('shop_id').notNull().default('default'),
+	lineUserId: text('line_user_id'),
+	phone: text('phone'),
+	name: text('name').notNull(),
+	preferences: text('preferences'),
+	visitCount: integer('visit_count').notNull().default(0),
+	totalSpent: integer('total_spent').notNull().default(0),
+	lastVisitDate: text('last_visit_date'),
+	lastServiceSummary: text('last_service_summary'),
+	lastNote: text('last_note'),
+	createdAt: integer('created_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	updatedAt: integer('updated_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date())
 });

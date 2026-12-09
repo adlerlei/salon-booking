@@ -12,7 +12,9 @@
 	};
 
 	export type PosDraft = {
-		appointmentId: string;
+		appointmentId?: string | null;
+		customerId?: string | null;
+		lineUserId?: string | null;
 		appointmentLabel: string;
 		customerName: string;
 		customerPhone: string | null;
@@ -25,6 +27,7 @@
 <script lang="ts">
 	import { slide } from 'svelte/transition';
 	import WarmSelect, { type WarmSelectOption } from '$lib/components/WarmSelect.svelte';
+	import type { CustomerRecord } from '$lib/server/customers';
 	import type { PaymentMethod, PosDashboardReport, TransactionWithItems } from '$lib/server/pos';
 	import type {
 		CatalogItemRecord,
@@ -36,6 +39,7 @@
 		catalogItems,
 		stylists,
 		shopSettings,
+		customers = [],
 		draft = null,
 		reportDate,
 		reportMonth,
@@ -47,11 +51,16 @@
 		catalogItems: CatalogItemRecord[];
 		stylists: StylistRecord[];
 		shopSettings: ShopSettingsRecord | null;
+		customers?: CustomerRecord[];
 		draft?: PosDraft | null;
 		reportDate?: string;
 		reportMonth?: string;
 		onClearDraft: () => void;
-		onCompleted: (result: { transaction: TransactionWithItems; report: PosDashboardReport }) => void;
+		onCompleted: (result: {
+			transaction: TransactionWithItems;
+			report: PosDashboardReport;
+			customers?: CustomerRecord[];
+		}) => void;
 		onGoSettings: () => void;
 		onGoStats: () => void;
 	} = $props();
@@ -157,6 +166,8 @@
 	});
 
 	let appointmentId = $state<string | null>(null);
+	let customerId = $state<string | null>(null);
+	let lineUserId = $state<string | null>(null);
 	let customerName = $state('');
 	let customerPhone = $state('');
 	let stylistId = $state('');
@@ -178,12 +189,42 @@
 	let submitting = $state(false);
 	let submitError = $state('');
 	let lastCompletedTx = $state<TransactionWithItems | null>(null);
-	let appliedDraftAppointmentId = $state<string | null>(null);
+	let appliedDraftKey = $state<string | null>(null);
+
+	const normalizePhoneClient = (phone?: string | null) =>
+		typeof phone === 'string' ? phone.replace(/[\s\-()]/g, '').trim() : '';
+
+	const matchedCustomer = $derived.by(() => {
+		if (customerId) {
+			const byId = customers.find((c) => c.id === customerId);
+			if (byId) return byId;
+		}
+		if (lineUserId) {
+			const byLine = customers.find((c) => c.lineUserId === lineUserId);
+			if (byLine) return byLine;
+		}
+		const normPhone = normalizePhoneClient(customerPhone);
+		if (normPhone) {
+			const byPhone = customers.find((c) => normalizePhoneClient(c.phone) === normPhone);
+			if (byPhone) return byPhone;
+		}
+		const cleanName = customerName.trim();
+		if (cleanName && cleanName !== '現場客') {
+			const byName = customers.find((c) => c.name === cleanName);
+			if (byName) return byName;
+		}
+		return null;
+	});
 
 	$effect(() => {
-		if (draft && draft.appointmentId !== appliedDraftAppointmentId) {
-			appliedDraftAppointmentId = draft.appointmentId;
-			appointmentId = draft.appointmentId;
+		const nextKey = draft
+			? draft.appointmentId || `cust:${draft.customerId || draft.customerName}`
+			: null;
+		if (draft && nextKey && nextKey !== appliedDraftKey) {
+			appliedDraftKey = nextKey;
+			appointmentId = draft.appointmentId ?? null;
+			customerId = draft.customerId ?? null;
+			lineUserId = draft.lineUserId ?? null;
 			customerName = draft.customerName;
 			customerPhone = draft.customerPhone || '';
 			stylistId = draft.stylistId || activeStylists[0]?.id || '';
@@ -195,9 +236,11 @@
 			showNotePanel = Boolean(draft.note?.trim());
 			submitError = '';
 			lastCompletedTx = null;
-		} else if (!draft && appliedDraftAppointmentId !== null) {
-			appliedDraftAppointmentId = null;
+		} else if (!draft && appliedDraftKey !== null) {
+			appliedDraftKey = null;
 			appointmentId = null;
+			customerId = null;
+			lineUserId = null;
 		}
 	});
 
@@ -288,8 +331,10 @@
 		if (draft) {
 			onClearDraft();
 		}
-		appliedDraftAppointmentId = null;
+		appliedDraftKey = null;
 		appointmentId = null;
+		customerId = null;
+		lineUserId = null;
 		customerName = '';
 		customerPhone = '';
 		note = '';
@@ -315,6 +360,8 @@
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
 					appointmentId,
+					customerId: customerId || matchedCustomer?.id || null,
+					lineUserId: lineUserId || matchedCustomer?.lineUserId || null,
 					customerName: customerName.trim() || '現場客',
 					customerPhone: customerPhone.trim() || null,
 					stylistId: stylistId || null,
@@ -339,6 +386,7 @@
 				message?: string;
 				transaction?: TransactionWithItems;
 				report?: PosDashboardReport;
+				customers?: CustomerRecord[];
 			};
 
 			if (!res.ok || !json.success || !json.transaction || !json.report) {
@@ -348,7 +396,11 @@
 
 			lastCompletedTx = json.transaction;
 			resetForNextOrder();
-			onCompleted({ transaction: json.transaction, report: json.report });
+			onCompleted({
+				transaction: json.transaction,
+				report: json.report,
+				customers: json.customers
+			});
 		} catch {
 			submitError = '結帳連線失敗，請稍後再試';
 		} finally {
@@ -361,7 +413,7 @@
 	{#if lastCompletedTx}
 		<div
 			class="admin-panel flex flex-wrap items-center justify-between gap-3 border-[#C9DAE8] bg-[#EDF3F8]/90 px-5 py-3.5"
-			transition:slide={{ duration: 180 }}
+			in:slide={{ duration: 180 }}
 		>
 			<div class="flex items-center gap-3">
 				<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#3F6686] text-white shadow-xs">
@@ -371,11 +423,15 @@
 				</span>
 				<div>
 					<p class="text-sm font-bold text-[#2B2D30]">
-						已結帳 {lastCompletedTx.customerName} ・
-						<span class="tabular-nums text-[#3F6686]">NT$ {lastCompletedTx.totalAmount.toLocaleString()}</span>
-						<span class="ml-1.5 rounded-full bg-white px-2 py-0.5 text-xs font-medium text-[#3F6686]">
-							{paymentLabelMap[lastCompletedTx.paymentMethod]}
+						已結帳 {lastCompletedTx?.customerName || ''} ・
+						<span class="tabular-nums text-[#3F6686]">
+							NT$ {(lastCompletedTx?.totalAmount ?? 0).toLocaleString()}
 						</span>
+						{#if lastCompletedTx?.paymentMethod}
+							<span class="ml-1.5 rounded-full bg-white px-2 py-0.5 text-xs font-medium text-[#3F6686]">
+								{paymentLabelMap[lastCompletedTx.paymentMethod]}
+							</span>
+						{/if}
 					</p>
 					<p class="mt-0.5 text-xs text-[#5E636A]">
 						實收已計入當日與當月營業額，可繼續為下一位客人結帳。
@@ -434,7 +490,7 @@
 							type="text"
 							bind:value={customItemName}
 							placeholder="例如：局部補染、加購護髮素"
-							class="min-w-0 w-full rounded-xl border border-[#E5E0D8] bg-white px-3 py-2 text-sm text-[#2B2D30] focus:border-[#5B85A6] focus:outline-none"
+							class="min-w-0 w-full rounded-xl border border-[#E5E0D8] bg-white px-3 py-2 text-sm text-[#2B2D30] focus:border-[#9A8472] focus:outline-none"
 						/>
 						<WarmSelect
 							bind:value={customItemCategory}
@@ -595,7 +651,7 @@
 								type="text"
 								bind:value={customerName}
 								placeholder="現場客（可不填）"
-								class="mt-1 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2 text-sm text-[#2B2D30] focus:border-[#5B85A6] focus:bg-white focus:outline-none"
+								class="mt-1 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2 text-sm text-[#2B2D30] focus:border-[#9A8472] focus:bg-white focus:outline-none"
 							/>
 						</label>
 
@@ -625,8 +681,29 @@
 							type="text"
 							bind:value={customerName}
 							placeholder="現場客（可不填）"
-							class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2 text-sm text-[#2B2D30] focus:border-[#5B85A6] focus:bg-white focus:outline-none"
+							class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2 text-sm text-[#2B2D30] focus:border-[#9A8472] focus:bg-white focus:outline-none"
 						/>
+					</div>
+				{/if}
+
+				{#if matchedCustomer && (matchedCustomer.visitCount > 0 || matchedCustomer.preferences)}
+					<div
+						class="mt-2.5 rounded-xl border border-[#D7D0EA] bg-[#F2EFF9]/70 px-3 py-2 text-xs leading-relaxed text-[#6A5D93]"
+						in:slide={{ duration: 150 }}
+					>
+						<p class="font-bold">
+							熟客第 {(matchedCustomer?.visitCount ?? 0) + 1} 次來店 · 累計 NT$ {(matchedCustomer?.totalSpent ?? 0).toLocaleString()}
+						</p>
+						{#if matchedCustomer?.lastServiceSummary}
+							<p class="mt-0.5 text-[11px] opacity-90">
+								上次（{matchedCustomer?.lastVisitDate?.slice(5).replace('-', '/') || ''}）：{matchedCustomer.lastServiceSummary}
+							</p>
+						{/if}
+						{#if matchedCustomer?.preferences || matchedCustomer?.lastNote}
+							<p class="mt-0.5 text-[11px] font-medium text-[#735E4D]">
+								{matchedCustomer?.preferences ? `偏好：${matchedCustomer.preferences}` : `筆記：${matchedCustomer?.lastNote}`}
+							</p>
+						{/if}
 					</div>
 				{/if}
 
@@ -673,7 +750,7 @@
 									</div>
 
 									<div class="flex shrink-0 items-center gap-1.5">
-										<label class="flex items-center gap-1 rounded-xl border border-[#EAE3D8] bg-[#FAF8F4] px-2.5 py-1.5 focus-within:border-[#5B85A6] focus-within:bg-white">
+										<label class="flex items-center gap-1 rounded-xl border border-[#EAE3D8] bg-[#FAF8F4] px-2.5 py-1.5 focus-within:border-[#9A8472] focus-within:bg-white">
 											<span class="text-xs text-[#848990]">$</span>
 											<input
 												type="number"
@@ -762,7 +839,7 @@
 								step="50"
 								bind:value={adjustment}
 								aria-label="加價或折扣金額"
-								class="ml-auto w-20 rounded-xl border border-[#E5E0D8] bg-white px-2.5 py-1 text-right text-xs font-bold tabular-nums text-[#2B2D30] focus:border-[#5B85A6] focus:outline-none"
+								class="ml-auto w-20 rounded-xl border border-[#E5E0D8] bg-white px-2.5 py-1 text-right text-xs font-bold tabular-nums text-[#2B2D30] focus:border-[#9A8472] focus:outline-none"
 							/>
 							{#if adjustment !== 0}
 								<button
@@ -777,12 +854,18 @@
 					{/if}
 
 					{#if showNotePanel}
-						<div class="mt-3" transition:slide={{ duration: 150 }}>
+						<div class="mt-3 space-y-2" transition:slide={{ duration: 150 }}>
 							<input
 								type="text"
 								bind:value={note}
 								placeholder="一句話熟客筆記，例如：冷茶色 7 度・瀏海留長"
-								class="w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2 text-sm text-[#2B2D30] focus:border-[#5B85A6] focus:bg-white focus:outline-none"
+								class="w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2 text-sm text-[#2B2D30] focus:border-[#9A8472] focus:bg-white focus:outline-none"
+							/>
+							<input
+								type="tel"
+								bind:value={customerPhone}
+								placeholder="手機號碼（建檔歸戶用，選填）"
+								class="w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2 text-xs tabular-nums text-[#2B2D30] focus:border-[#9A8472] focus:bg-white focus:outline-none"
 							/>
 						</div>
 					{/if}

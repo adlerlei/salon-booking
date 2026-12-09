@@ -115,10 +115,40 @@ body::before {
 	box-shadow: 0 18px 40px -18px rgba(43, 45, 48, 0.12);
 }
 
-/* Accessible focus ring */
-:where(a, button, summary, input, select, textarea):focus-visible {
-	outline: 2px solid #5b85a6;
+/* Accessible focus ring (warm Champagne Mocha; exclude inputs/textareas so clicks don't paint an outer ring) */
+:where(a, button, summary, select):focus-visible {
+	outline: 2px solid #9a8472;
 	outline-offset: 2px;
+}
+
+@layer base {
+	[type='text']:focus,
+	input:where(:not([type])):focus,
+	[type='email']:focus,
+	[type='url']:focus,
+	[type='password']:focus,
+	[type='number']:focus,
+	[type='search']:focus,
+	[type='tel']:focus,
+	textarea:focus {
+		outline: none;
+		outline-offset: 0;
+		--tw-ring-inset: initial;
+		--tw-ring-offset-width: 0px;
+		--tw-ring-offset-color: transparent;
+		--tw-ring-color: rgba(154, 132, 114, 0.16);
+		--tw-ring-offset-shadow: 0 0 #0000;
+		--tw-ring-shadow: 0 0 0 2px rgba(154, 132, 114, 0.14);
+		box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+		border-color: #9a8472;
+	}
+
+	input.border-0:focus,
+	textarea.border-0:focus {
+		border-color: transparent;
+		--tw-ring-shadow: 0 0 #0000;
+		box-shadow: none;
+	}
 }
 
 /* Modern native <dialog> backdrop & scroll containment */

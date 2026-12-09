@@ -207,7 +207,7 @@
 		size === 'sm' ? 'px-3 py-2' : 'px-3.5 py-2.5'
 	} ${
 		open
-			? 'border-[#5B85A6] bg-white ring-2 ring-[#5B85A6]/20'
+			? 'border-[#9A8472] bg-white ring-2 ring-[#9A8472]/15'
 			: surface === 'cream'
 				? 'border-[#E5E0D8] bg-[#FCFBF8] hover:border-[#CFC7BC] hover:bg-white'
 				: 'border-[#E5E0D8] bg-white hover:border-[#CFC7BC]'
@@ -221,7 +221,7 @@
 	</span>
 
 	<svg
-		class={`h-4 w-4 shrink-0 text-[#848990] transition-transform duration-150 ${open ? 'rotate-180 text-[#3F6686]' : ''}`}
+		class={`h-4 w-4 shrink-0 text-[#848990] transition-transform duration-150 ${open ? 'rotate-180 text-[#735E4D]' : ''}`}
 		fill="none"
 		stroke="currentColor"
 		viewBox="0 0 24 24"

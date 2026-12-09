@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAdmin } from '$lib/server/admin';
+import { listCustomers } from '$lib/server/customers';
 import {
 	createTransaction,
 	getPosDashboardReport,
@@ -34,6 +35,8 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 
 	let body: {
 		appointmentId?: string | null;
+		customerId?: string | null;
+		lineUserId?: string | null;
 		customerName?: string;
 		customerPhone?: string | null;
 		stylistId?: string | null;
@@ -57,6 +60,8 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 			platform,
 			{
 				appointmentId: body.appointmentId,
+				customerId: body.customerId,
+				lineUserId: body.lineUserId,
 				customerName: body.customerName,
 				customerPhone: body.customerPhone,
 				stylistId: body.stylistId,
@@ -70,12 +75,15 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 			authResult.actor.shopId
 		);
 
-		const report = await getPosDashboardReport(platform, authResult.actor.shopId, {
-			date: body.reportDate,
-			month: body.reportMonth
-		});
+		const [report, customers] = await Promise.all([
+			getPosDashboardReport(platform, authResult.actor.shopId, {
+				date: body.reportDate,
+				month: body.reportMonth
+			}),
+			listCustomers(platform, authResult.actor.shopId)
+		]);
 
-		return json({ success: true, transaction, report });
+		return json({ success: true, transaction, report, customers });
 	} catch (err) {
 		const message = err instanceof Error ? err.message : '結帳儲存失敗';
 		return json({ success: false, message }, { status: 400 });
@@ -111,11 +119,14 @@ export const PATCH: RequestHandler = async ({ request, locals, platform }) => {
 			body.reason,
 			authResult.actor.shopId
 		);
-		const report = await getPosDashboardReport(platform, authResult.actor.shopId, {
-			date: body.reportDate,
-			month: body.reportMonth
-		});
-		return json({ success: true, report });
+		const [report, customers] = await Promise.all([
+			getPosDashboardReport(platform, authResult.actor.shopId, {
+				date: body.reportDate,
+				month: body.reportMonth
+			}),
+			listCustomers(platform, authResult.actor.shopId)
+		]);
+		return json({ success: true, report, customers });
 	} catch (err) {
 		const message = err instanceof Error ? err.message : '作廢結帳單失敗';
 		return json({ success: false, message }, { status: 400 });

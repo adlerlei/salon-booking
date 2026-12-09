@@ -5,11 +5,13 @@
 	import { fade, fly, scale, slide } from 'svelte/transition';
 	import { onDestroy, onMount } from 'svelte';
 	import MultiDatePicker from '$lib/components/MultiDatePicker.svelte';
+	import AdminCustomers from '$lib/components/AdminCustomers.svelte';
 	import AdminPosCheckout, { type PosDraft } from '$lib/components/AdminPosCheckout.svelte';
 	import AdminRevenueReport from '$lib/components/AdminRevenueReport.svelte';
 	import WarmDatePicker from '$lib/components/WarmDatePicker.svelte';
 	import WarmSelect from '$lib/components/WarmSelect.svelte';
 	import WarmToggle from '$lib/components/WarmToggle.svelte';
+	import type { CustomerRecord } from '$lib/server/customers';
 	import type { PosDashboardReport } from '$lib/server/pos';
 	import type { PageData } from './$types';
 
@@ -39,9 +41,10 @@
 	type AdminTab =
 		| 'agenda'
 		| 'pos'
+		| 'stats'
+		| 'customers'
 		| 'catalog'
 		| 'stylists'
-		| 'stats'
 		| 'closures'
 		| 'content'
 		| 'settings';
@@ -77,6 +80,8 @@
 	let posReport = $state<PosDashboardReport | null>(null);
 	let posDraft = $state<PosDraft | null>(null);
 	let posBusy = $state(false);
+	let customers = $state<CustomerRecord[]>([]);
+	let selectedCustomerId = $state<string | null>(null);
 	let shopSettings = $state<ShopSettingsRecord | null>(null);
 	let stylists = $state<StylistRecord[]>([]);
 	let catalogItems = $state<CatalogItemRecord[]>([]);
@@ -320,6 +325,47 @@
 		new Set(posReport?.checkedOutAppointmentIds ?? [])
 	);
 
+	const normalizePhoneStr = (phone?: string | null) =>
+		typeof phone === 'string' ? phone.replace(/[\s\-()]/g, '').trim() : '';
+
+	const findCustomerForBooking = (record: BookingRecord): CustomerRecord | null => {
+		if (customers.length === 0) return null;
+		if (record.lineUserId) {
+			const byLine = customers.find((c) => c.lineUserId === record.lineUserId);
+			if (byLine) return byLine;
+		}
+		const normPhone = normalizePhoneStr(record.phone);
+		if (normPhone) {
+			const byPhone = customers.find((c) => normalizePhoneStr(c.phone) === normPhone);
+			if (byPhone) return byPhone;
+		}
+		const cleanName = record.customerName.trim();
+		if (cleanName && cleanName !== '現場客') {
+			return customers.find((c) => c.name === cleanName) ?? null;
+		}
+		return null;
+	};
+
+	const openCustomerProfile = (id: string) => {
+		selectedCustomerId = id;
+		activeTab = 'customers';
+	};
+
+	const startPosFromCustomer = (customer: CustomerRecord) => {
+		posDraft = {
+			appointmentId: null,
+			customerId: customer.id,
+			lineUserId: customer.lineUserId ?? null,
+			appointmentLabel: `熟客：${customer.name}`,
+			customerName: customer.name,
+			customerPhone: customer.phone ?? null,
+			stylistId: '',
+			note: '',
+			items: []
+		};
+		activeTab = 'pos';
+	};
+
 	const startPosFromBooking = (record: BookingRecord) => {
 		const parsed = parseServicesJson(record);
 		const rawNames: string[] =
@@ -344,8 +390,11 @@
 			};
 		});
 
+		const linkedCustomer = findCustomerForBooking(record);
 		posDraft = {
 			appointmentId: record.id,
+			customerId: linkedCustomer?.id ?? null,
+			lineUserId: record.lineUserId ?? null,
 			appointmentLabel: `${record.customerName} · ${record.appointmentDate.replace('T', ' ')}`,
 			customerName: record.customerName,
 			customerPhone: record.phone ?? null,
@@ -402,12 +451,16 @@
 				success: boolean;
 				message?: string;
 				report?: PosDashboardReport;
+				customers?: CustomerRecord[];
 			};
 			if (!res.ok || !result.success || !result.report) {
 				error = result.message || '作廢結帳單失敗';
 				return;
 			}
 			posReport = result.report;
+			if (result.customers) {
+				customers = result.customers;
+			}
 		} catch {
 			error = '作廢結帳單失敗，請稍後再試';
 		} finally {
@@ -1273,6 +1326,7 @@
 		records = [...data.records];
 		stats = data.stats;
 		posReport = data.posReport ?? null;
+		customers = [...(data.customers ?? [])];
 		shopSettings = data.shopSettings;
 		stylists = [...data.stylists];
 		catalogItems = [...data.catalogItems];
@@ -1533,6 +1587,17 @@
 			badgeIdleClass: 'bg-[#F6F1EC] text-[#735E4D]'
 		},
 		{
+			id: 'customers',
+			group: 'daily',
+			label: '熟客紀錄',
+			subtitle: '自動累計熟客來店次數、消費履歷與偏好備註',
+			activeRowClass: 'bg-[#F2EFF9] text-[#6A5D93] ring-1 ring-[#D7D0EA]/80',
+			activeIconClass: 'bg-[#8E82B5] text-white shadow-xs',
+			medallionClass: 'bg-[#F2EFF9] text-[#6A5D93] ring-1 ring-[#D7D0EA]/80',
+			badgeActiveClass: 'bg-[#8E82B5] text-white',
+			badgeIdleClass: 'bg-[#F2EFF9] text-[#6A5D93]'
+		},
+		{
 			id: 'catalog',
 			group: 'studio',
 			label: '服務與價目',
@@ -1604,6 +1669,10 @@
 	{:else if id === 'stats'}
 		<svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
 			<path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+		</svg>
+	{:else if id === 'customers'}
+		<svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+			<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
 		</svg>
 	{:else if id === 'catalog'}
 		<svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
@@ -2000,7 +2069,7 @@
 															type="text"
 															bind:value={manualCustomerName}
 															placeholder="例如：陳小姐"
-															class="mt-1 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#2B2D30] transition-colors focus:border-[#5B85A6] focus:bg-white focus:outline-none"
+															class="mt-1 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#2B2D30] transition-colors focus:border-[#9A8472] focus:bg-white focus:outline-none"
 														/>
 													</label>
 
@@ -2010,7 +2079,7 @@
 															type="tel"
 															bind:value={manualPhone}
 															placeholder="09xxxxxxxx"
-															class="mt-1 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#2B2D30] transition-colors focus:border-[#5B85A6] focus:bg-white focus:outline-none"
+															class="mt-1 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#2B2D30] transition-colors focus:border-[#9A8472] focus:bg-white focus:outline-none"
 														/>
 													</label>
 												</div>
@@ -2062,7 +2131,7 @@
 														type="text"
 														bind:value={manualNote}
 														placeholder="例如：熟客、想修瀏海"
-														class="mt-1 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#2B2D30] transition-colors focus:border-[#5B85A6] focus:bg-white focus:outline-none"
+														class="mt-1 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#2B2D30] transition-colors focus:border-[#9A8472] focus:bg-white focus:outline-none"
 													/>
 												</label>
 											</div>
@@ -2215,6 +2284,7 @@
 												<div class="min-w-0 flex-1 space-y-2.5">
 													{#each group.records as record (record.id)}
 														{@const serviceItems = parseServicesJson(record)}
+														{@const returningCustomer = findCustomerForBooking(record)}
 														<div
 															class={`flex flex-col gap-3 rounded-2xl border border-[#EAE3D8] border-l-[3px] bg-[#FCFBF8] px-4 py-3.5 transition-colors hover:bg-white sm:flex-row sm:items-start ${
 																isTodayGroup
@@ -2274,6 +2344,26 @@
 
 																	{#if record.note}
 																		<p class="mt-1.5 text-xs text-[#B2723E]">備註：{record.note}</p>
+																	{/if}
+
+																	{#if returningCustomer && (returningCustomer.visitCount > 0 || returningCustomer.preferences)}
+																		<button
+																			type="button"
+																			onclick={() => openCustomerProfile(returningCustomer.id)}
+																			class="mt-1.5 inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-lg bg-[#F2EFF9]/75 px-2.5 py-1 text-left text-[11px] text-[#6A5D93] transition-colors hover:bg-[#EAE3F7]"
+																		>
+																			<span class="font-bold">
+																				熟客 {returningCustomer.visitCount} 次 · 累計 NT$ {returningCustomer.totalSpent.toLocaleString()}
+																			</span>
+																			{#if returningCustomer.lastServiceSummary}
+																				<span class="opacity-85">· 上次 {returningCustomer.lastServiceSummary}</span>
+																			{/if}
+																			{#if returningCustomer.preferences || returningCustomer.lastNote}
+																				<span class="font-medium text-[#735E4D]">
+																					· {returningCustomer.preferences || returningCustomer.lastNote}
+																				</span>
+																			{/if}
+																		</button>
 																	{/if}
 																</div>
 															</div>
@@ -2353,16 +2443,31 @@
 								{catalogItems}
 								{stylists}
 								{shopSettings}
+								{customers}
 								draft={posDraft}
 								reportDate={posReport?.day.date}
 								reportMonth={posReport?.month.month}
 								onClearDraft={() => (posDraft = null)}
-								onCompleted={({ report }) => {
+								onCompleted={({ report, customers: updatedCustomers }) => {
 									posReport = report;
+									if (updatedCustomers) {
+										customers = updatedCustomers;
+									}
 									posDraft = null;
 								}}
 								onGoSettings={() => (activeTab = 'settings')}
 								onGoStats={() => (activeTab = 'stats')}
+							/>
+						</div>
+
+					<!-- 2.5 熟客紀錄 (CRM) -->
+					{:else if activeTab === 'customers'}
+						<div in:fly={{ y: 12, duration: 240, easing: cubicOut }}>
+							<AdminCustomers
+								{customers}
+								initialSelectedId={selectedCustomerId}
+								onCustomersUpdated={(list) => (customers = list)}
+								onStartCheckout={startPosFromCustomer}
 							/>
 						</div>
 
@@ -2792,7 +2897,7 @@
 											type="text"
 											bind:value={closureReason}
 											placeholder="例如：進修、店休調整"
-											class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-4 py-3 text-sm text-[#2B2D30] placeholder:text-[#848990] focus:border-[#5B85A6] focus:bg-white focus:outline-none"
+											class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-4 py-3 text-sm text-[#2B2D30] placeholder:text-[#848990] focus:border-[#9A8472] focus:bg-white focus:outline-none"
 										/>
 									</label>
 
@@ -3198,7 +3303,7 @@
 												<input
 													type="text"
 													bind:value={settingsName}
-													class="mt-1 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2.5 text-sm focus:border-[#5B85A6] focus:bg-white focus:outline-none"
+													class="mt-1 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2.5 text-sm focus:border-[#9A8472] focus:bg-white focus:outline-none"
 												/>
 											</label>
 											<label class="block">
@@ -3206,7 +3311,7 @@
 												<input
 													type="text"
 													bind:value={settingsAddress}
-													class="mt-1 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2.5 text-sm focus:border-[#5B85A6] focus:bg-white focus:outline-none"
+													class="mt-1 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2.5 text-sm focus:border-[#9A8472] focus:bg-white focus:outline-none"
 												/>
 											</label>
 											<div class="flex justify-end pt-1">
@@ -3403,7 +3508,7 @@
 								autocomplete="username"
 								placeholder="請輸入帳號"
 								bind:value={loginUsername}
-								class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-4 py-3 text-base text-[#2B2D30] placeholder:text-[#848990] transition-colors focus:border-[#5B85A6] focus:bg-white focus:ring-2 focus:ring-[#5B85A6]/15 focus:outline-none"
+								class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-4 py-3 text-base text-[#2B2D30] placeholder:text-[#848990] transition-colors focus:border-[#9A8472] focus:bg-white focus:ring-2 focus:ring-[#9A8472]/15 focus:outline-none"
 							/>
 						</label>
 
@@ -3414,7 +3519,7 @@
 								autocomplete="current-password"
 								placeholder="請輸入密碼"
 								bind:value={loginPassword}
-								class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-4 py-3 text-base text-[#2B2D30] placeholder:text-[#848990] transition-colors focus:border-[#5B85A6] focus:bg-white focus:ring-2 focus:ring-[#5B85A6]/15 focus:outline-none"
+								class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-4 py-3 text-base text-[#2B2D30] placeholder:text-[#848990] transition-colors focus:border-[#9A8472] focus:bg-white focus:ring-2 focus:ring-[#9A8472]/15 focus:outline-none"
 							/>
 						</label>
 

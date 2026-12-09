@@ -27,7 +27,7 @@
 	aria-label={ariaLabel}
 	{disabled}
 	{onclick}
-	class={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5B85A6] disabled:cursor-not-allowed disabled:opacity-45 ${
+	class={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A8472] disabled:cursor-not-allowed disabled:opacity-45 ${
 		checked ? checkedTrackClass[tone] : 'bg-[#DFD8CE] hover:bg-[#D2C9BD]'
 	}`}
 >

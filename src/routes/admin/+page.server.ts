@@ -8,6 +8,7 @@ import {
 import { getDbErrorMessage, initDb } from '$lib/server/db';
 import { adminAccounts } from '$lib/server/db/schema';
 import { isWebPushConfigured } from '$lib/server/notifications/webpush';
+import { listCustomers } from '$lib/server/customers';
 import { getPosDashboardReport } from '$lib/server/pos';
 import {
 	ensureShopDefaults,
@@ -43,6 +44,7 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 			records: [],
 			stats: null,
 			posReport: null,
+			customers: [],
 			shopSettings: null,
 			stylists: [],
 			catalogItems: [],
@@ -93,14 +95,15 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 
 		await ensureShopDefaults(platform, actor.shopId);
 
-		const [records, shopSettings, stylists, catalogItems, adminAccountList, posReport] =
+		const [records, shopSettings, stylists, catalogItems, adminAccountList, posReport, customers] =
 			await Promise.all([
 				listAdminBookings(platform),
 				getShopSettings(platform, actor.shopId),
 				listStylists(platform, actor.shopId),
 				listCatalogItems(platform, actor.shopId),
 				listAdminAccountSummaries(platform, actor.shopId),
-				getPosDashboardReport(platform, actor.shopId)
+				getPosDashboardReport(platform, actor.shopId),
+				listCustomers(platform, actor.shopId)
 			]);
 
 		return {
@@ -112,6 +115,7 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 			records,
 			stats: buildAdminDashboardStats(records),
 			posReport,
+			customers,
 			shopSettings,
 			stylists,
 			catalogItems,
@@ -130,6 +134,7 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 			records: [],
 			stats: null,
 			posReport: null,
+			customers: [],
 			shopSettings: null,
 			stylists: [],
 			catalogItems: [],
