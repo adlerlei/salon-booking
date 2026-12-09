@@ -1,5 +1,8 @@
 import { drizzle } from 'drizzle-orm/d1';
+import { getCurrentShopId } from '$lib/server/tenant';
 import { getShopPlatformMeta, getShopSqliteDb, type ShopPlatformMeta } from './sqlite';
+
+export { getCurrentShopId };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export let db: any;
@@ -47,7 +50,7 @@ export const getDbErrorMessage = (error: unknown, fallback: string) => {
 
 export const getShopMetaSafe = (
 	platform: Readonly<App.Platform> | undefined,
-	shopId = 'default'
+	shopId = getCurrentShopId()
 ): ShopPlatformMeta => {
 	if (platform?.env?.salon_booking_db) {
 		return {
@@ -64,7 +67,7 @@ export const getShopMetaSafe = (
 	return getShopPlatformMeta(shopId);
 };
 
-export const initDb = (platform: Readonly<App.Platform> | undefined, shopId = 'default') => {
+export const initDb = (platform: Readonly<App.Platform> | undefined, shopId = getCurrentShopId()) => {
 	if (platform?.env?.salon_booking_db) {
 		db = drizzle(platform.env.salon_booking_db);
 		return db;

@@ -1,9 +1,13 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import SitePage from '$lib/components/SitePage.svelte';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
+	$: shop = (page.data?.shopContext as PublicShopContext | undefined) ?? null;
+	$: basePath = shop?.basePath || '';
+	$: shopName = shop?.name || 'JO造型髮藝';
 
 	const formatDate = (value: string | null) => {
 		if (!value) return '';
@@ -16,8 +20,8 @@
 </script>
 
 <svelte:head>
-	<title>髮藝專欄 — JO造型髮藝</title>
-	<meta name="description" content="JO造型髮藝髮型保養與技術文章。" />
+	<title>髮藝專欄 — {shopName}</title>
+	<meta name="description" content="{shopName}髮型保養與技術文章。" />
 </svelte:head>
 
 <SitePage current="column">
@@ -37,7 +41,7 @@
 			<div class="mt-8 grid gap-5 md:grid-cols-2">
 				{#each data.articles as article (article.id)}
 					<a
-						href={resolve(`/column/${article.slug}`)}
+						href={shopHref(basePath, `/column/${article.slug}`)}
 						class="bento-card bento-card-hover group flex flex-col overflow-hidden"
 					>
 						<div class="h-1 w-full bg-[#8E82B5]/70"></div>

@@ -1,17 +1,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
 	import { page } from '$app/stores';
 	import { fade, fly, scale } from 'svelte/transition';
 	import { elasticOut, cubicOut } from 'svelte/easing';
 	import SitePage from '$lib/components/SitePage.svelte';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
 
+	$: basePath = (($page.data?.shopContext as PublicShopContext | undefined)?.basePath) || '';
 	const service = $page.url.searchParams.get('service') || '';
 	const dateTimeStr = $page.url.searchParams.get('date') || '';
 	const customerName = $page.url.searchParams.get('name') || '';
 	const duration = parseInt($page.url.searchParams.get('duration') || '60');
 	const manageToken = $page.url.searchParams.get('token') || '';
-	const manageUrl = manageToken ? `/manage/${manageToken}` : '';
+	$: manageUrl = manageToken ? shopHref(basePath, `/manage/${manageToken}`) : '';
 
 	const parseBookingInfo = () => {
 		if (!dateTimeStr) return { dateDisplay: '', timeStart: '', timeEnd: '' };
@@ -192,7 +193,7 @@
 						</p>
 					{:else}
 						<a
-							href={resolve('/my-bookings')}
+							href={shopHref(basePath, '/my-bookings')}
 							class="flex w-full items-center justify-center rounded-xl bg-[#2B2D30] px-5 py-3.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#1B1D1F]"
 						>
 							查看我的預約紀錄
@@ -200,7 +201,7 @@
 					{/if}
 
 					<a
-						href={resolve('/home')}
+						href={shopHref(basePath, '/home')}
 						class="flex w-full items-center justify-center rounded-xl border border-[#E5E0D8] bg-white px-5 py-3 text-sm font-medium text-[#2B2D30] transition-colors hover:bg-[#F4F0E8]"
 					>
 						回到官網首頁

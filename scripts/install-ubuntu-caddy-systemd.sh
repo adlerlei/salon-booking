@@ -13,7 +13,7 @@ fi
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_USER="${SUDO_USER:-$(whoami)}"
 USER_HOME="$(eval echo "~${APP_USER}")"
-DOMAIN="${DOMAIN:-jo-salon.jianyinlyu.com}"
+DOMAINS="${DOMAINS:-jo-salon.jianyinlyu.com salon.jianyinlyu.com}"
 APP_PORT="${PORT:-8789}"
 SERVER_ENTRY="$ROOT_DIR/build/index.js"
 SERVER_ENV="$ROOT_DIR/.server.env"
@@ -21,7 +21,7 @@ CADDYFILE="/etc/caddy/Caddyfile"
 
 echo "=========================================================="
 echo "  Salon Booking Ubuntu 常駐 (systemd) + Caddy 安裝程式"
-echo "  網域: https://${DOMAIN} -> 127.0.0.1:${APP_PORT}"
+echo "  網域: ${DOMAINS} -> 127.0.0.1:${APP_PORT}"
 echo "=========================================================="
 
 if systemctl list-unit-files | grep -q "^x-ui\.service"; then
@@ -82,14 +82,15 @@ echo "[4/5] 啟動並設定 salon-booking 開機自動啟動..."
 systemctl daemon-reload
 systemctl enable --now salon-booking
 
-echo "[5/5] 安全附加 ${DOMAIN} 至 ${CADDYFILE}（保留現有站台如 store.jianyinlyu.com）..."
+echo "[5/5] 安全附加 ${DOMAINS} 至 ${CADDYFILE}（保留現有站台如 store.jianyinlyu.com）..."
 touch "$CADDYFILE"
-if grep -qE "^[[:space:]]*${DOMAIN}[[:space:]]*\\{" "$CADDYFILE"; then
-  echo "  -> ${CADDYFILE} 已有 ${DOMAIN} 設定，略過修改。"
-else
-  cat >> "$CADDYFILE" <<EOF
+for domain in $DOMAINS; do
+  if grep -qE "^[[:space:]]*${domain}[[:space:]]*\\{" "$CADDYFILE"; then
+    echo "  -> ${CADDYFILE} 已有 ${domain} 設定，略過修改。"
+  else
+    cat >> "$CADDYFILE" <<EOF
 
-${DOMAIN} {
+${domain} {
 	encode zstd gzip
 	request_body {
 		max_size 25MB
@@ -97,7 +98,8 @@ ${DOMAIN} {
 	reverse_proxy 127.0.0.1:${APP_PORT}
 }
 EOF
-fi
+  fi
+done
 
 caddy validate --config "$CADDYFILE"
 systemctl enable --now caddy

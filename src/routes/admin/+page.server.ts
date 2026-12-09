@@ -23,10 +23,11 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 	const shopId = locals.shopId || 'default';
 	const shopMeta = getShopMetaSafe(platform, shopId);
 
-	let hasPasswordLoginConfigured = Boolean(getEnvAdminCredentials(platform?.env));
+	let hasPasswordLoginConfigured =
+		shopId === 'default' && Boolean(getEnvAdminCredentials(platform?.env));
 	if (!hasPasswordLoginConfigured) {
 		try {
-			const db = initDb(platform);
+			const db = initDb(platform, shopId);
 			const rows = await db.select({ id: adminAccounts.id }).from(adminAccounts).limit(1);
 			hasPasswordLoginConfigured = rows.length > 0;
 		} catch {
@@ -42,6 +43,9 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 			authMethod: null,
 			actorRole: null,
 			actorStylistId: null,
+			shopSlug: locals.shopSlug || shopMeta.slug,
+			shopBasePath: locals.shopBasePath || '',
+			shopName: shopMeta.name,
 			lineEnabled: shopMeta.lineEnabled,
 			hasPasswordLoginConfigured,
 			lineUserId: null,
@@ -69,6 +73,8 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 					authMethod: null,
 					actorRole: null,
 					actorStylistId: null,
+					shopSlug: locals.shopSlug || shopMeta.slug,
+					shopBasePath: locals.shopBasePath || '',
 					lineEnabled: shopMeta.lineEnabled,
 					hasPasswordLoginConfigured,
 					lineUserId: null,
@@ -89,6 +95,8 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 				authMethod: 'line' as const,
 				actorRole: null,
 				actorStylistId: null,
+				shopSlug: locals.shopSlug || shopMeta.slug,
+				shopBasePath: locals.shopBasePath || '',
 				lineEnabled: shopMeta.lineEnabled,
 				hasPasswordLoginConfigured,
 				lineUserId: locals.lineUserId,
@@ -127,6 +135,9 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 			authMethod: actor.authMethod,
 			actorRole: actor.role,
 			actorStylistId: actor.stylistId,
+			shopSlug: locals.shopSlug || shopMeta.slug,
+			shopBasePath: locals.shopBasePath || '',
+			shopName: shopMeta.name,
 			lineEnabled: shopMeta.lineEnabled,
 			hasPasswordLoginConfigured,
 			lineUserId: actor.lineUserId,
@@ -149,6 +160,9 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 			authMethod: null,
 			actorRole: null,
 			actorStylistId: null,
+			shopSlug: locals.shopSlug || shopMeta.slug,
+			shopBasePath: locals.shopBasePath || '',
+			shopName: shopMeta.name,
 			lineEnabled: shopMeta.lineEnabled,
 			hasPasswordLoginConfigured,
 			lineUserId: locals.lineUserId,

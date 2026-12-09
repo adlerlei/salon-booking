@@ -25,8 +25,10 @@
 </script>
 
 <script lang="ts">
+	import { page } from '$app/state';
 	import { slide } from 'svelte/transition';
 	import WarmSelect, { type WarmSelectOption } from '$lib/components/WarmSelect.svelte';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
 	import type { CustomerRecord } from '$lib/server/customers';
 	import type { PaymentMethod, PosDashboardReport, TransactionWithItems } from '$lib/server/pos';
 	import type {
@@ -69,6 +71,7 @@
 		onGoStats: () => void;
 	} = $props();
 
+	const basePath = $derived((page.data?.shopContext as PublicShopContext | undefined)?.basePath || '');
 	const lockedStylist = $derived(
 		actorRole === 'stylist' && actorStylistId
 			? stylists.find((s) => s.id === actorStylistId) ?? null
@@ -369,7 +372,7 @@
 		}
 		submitting = true;
 		try {
-			const res = await fetch('/api/admin/transactions', {
+			const res = await fetch(shopHref(basePath, '/api/admin/transactions'), {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({

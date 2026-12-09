@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import type { CustomerDetail, CustomerRecord } from '$lib/server/customers';
 	import type { PaymentMethod } from '$lib/server/pos';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
 
 	let {
 		customers,
@@ -13,6 +15,8 @@
 		onCustomersUpdated: (list: CustomerRecord[]) => void;
 		onStartCheckout: (customer: CustomerRecord) => void;
 	} = $props();
+
+	const basePath = $derived((page.data?.shopContext as PublicShopContext | undefined)?.basePath || '');
 
 	let searchQuery = $state('');
 	let filterMode = $state<'all' | 'vip' | 'dormant'>('all');
@@ -85,7 +89,7 @@
 		detailError = '';
 		saveMessage = '';
 		try {
-			const res = await fetch(`/api/admin/customers?id=${encodeURIComponent(id)}`, {
+			const res = await fetch(shopHref(basePath, `/api/admin/customers?id=${encodeURIComponent(id)}`), {
 				headers: { 'Cache-Control': 'no-store' }
 			});
 			const json = (await res.json()) as {
@@ -150,7 +154,7 @@
 		detailError = '';
 		saveMessage = '';
 		try {
-			const res = await fetch('/api/admin/customers', {
+			const res = await fetch(shopHref(basePath, '/api/admin/customers'), {
 				method: 'PATCH',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({

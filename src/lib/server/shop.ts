@@ -1,5 +1,5 @@
 import { and, asc, eq } from 'drizzle-orm';
-import { DEFAULT_SHOP_ID } from '$lib/server/admin';
+import { getCurrentShopId } from '$lib/server/tenant';
 import { hashPassword } from '$lib/server/auth/password';
 import { initDb } from '$lib/server/db';
 import { adminAccounts, catalogItems, shopSettings, stylists } from '$lib/server/db/schema';
@@ -23,9 +23,9 @@ export type AdminAccountSummary = {
 
 export const ensureShopDefaults = async (
 	platform: Readonly<App.Platform> | undefined,
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ) => {
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const now = new Date();
 
 	const [existingSettings] = await db
@@ -107,10 +107,10 @@ export const ensureShopDefaults = async (
 
 export const getShopSettings = async (
 	platform: Readonly<App.Platform> | undefined,
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ): Promise<ShopSettingsRecord> => {
 	await ensureShopDefaults(platform, shopId);
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const [row] = await db.select().from(shopSettings).where(eq(shopSettings.shopId, shopId));
 	return row;
 };
@@ -125,10 +125,10 @@ export const updateShopSettings = async (
 		enableLinePay?: boolean;
 		enableTransfer?: boolean;
 	},
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ): Promise<ShopSettingsRecord> => {
 	await ensureShopDefaults(platform, shopId);
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const updateFields: Partial<typeof shopSettings.$inferInsert> = {
 		updatedAt: new Date()
 	};
@@ -151,10 +151,10 @@ export const updateShopSettings = async (
 
 export const listStylists = async (
 	platform: Readonly<App.Platform> | undefined,
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ): Promise<StylistRecord[]> => {
 	await ensureShopDefaults(platform, shopId);
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	return db
 		.select()
 		.from(stylists)
@@ -165,10 +165,10 @@ export const listStylists = async (
 export const createStylist = async (
 	platform: Readonly<App.Platform> | undefined,
 	name: string,
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ) => {
 	await ensureShopDefaults(platform, shopId);
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const existing = await listStylists(platform, shopId);
 	const now = new Date();
 	await db.insert(stylists).values({
@@ -186,9 +186,9 @@ export const updateStylist = async (
 	platform: Readonly<App.Platform> | undefined,
 	id: string,
 	input: { name?: string; isActive?: boolean; sortOrder?: number },
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ) => {
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const patch: Partial<typeof stylists.$inferInsert> = { updatedAt: new Date() };
 	if (typeof input.name === 'string' && input.name.trim()) patch.name = input.name.trim();
 	if (typeof input.isActive === 'boolean') patch.isActive = input.isActive;
@@ -204,10 +204,10 @@ export const updateStylist = async (
 
 export const listCatalogItems = async (
 	platform: Readonly<App.Platform> | undefined,
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ): Promise<CatalogItemRecord[]> => {
 	await ensureShopDefaults(platform, shopId);
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	return db
 		.select()
 		.from(catalogItems)
@@ -224,10 +224,10 @@ export const createCatalogItem = async (
 		durationMinutes: number;
 		defaultPrice: number;
 	},
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ) => {
 	await ensureShopDefaults(platform, shopId);
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const existing = await listCatalogItems(platform, shopId);
 	const now = new Date();
 	await db.insert(catalogItems).values({
@@ -257,9 +257,9 @@ export const updateCatalogItem = async (
 		isActive?: boolean;
 		sortOrder?: number;
 	},
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ) => {
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const patch: Partial<typeof catalogItems.$inferInsert> = { updatedAt: new Date() };
 	if (typeof input.name === 'string' && input.name.trim()) patch.name = input.name.trim();
 	if (input.itemType) patch.itemType = input.itemType;
@@ -285,9 +285,9 @@ export const updateCatalogItem = async (
 export const deleteCatalogItem = async (
 	platform: Readonly<App.Platform> | undefined,
 	id: string,
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ) => {
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	await db
 		.delete(catalogItems)
 		.where(and(eq(catalogItems.id, id), eq(catalogItems.shopId, shopId)));
@@ -296,9 +296,9 @@ export const deleteCatalogItem = async (
 
 export const listAdminAccountSummaries = async (
 	platform: Readonly<App.Platform> | undefined,
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ): Promise<AdminAccountSummary[]> => {
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const [accounts, shopStylists] = await Promise.all([
 		db
 			.select({
@@ -353,9 +353,9 @@ export const upsertAdminAccount = async (
 		stylistId?: string | null;
 		isActive?: boolean;
 	},
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ) => {
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const cleanUsername = input.username.trim().toLowerCase();
 	const cleanName = input.displayName.trim();
 	const now = new Date();

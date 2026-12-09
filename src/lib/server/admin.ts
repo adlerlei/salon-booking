@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import { and, eq, gte } from 'drizzle-orm';
 import { initDb } from '$lib/server/db';
 import { adminAccounts, admins, appointments } from '$lib/server/db/schema';
+import { getCurrentShopId } from '$lib/server/tenant';
 import { getTaipeiNowParts } from '$lib/server/time';
 
 export const DEFAULT_SHOP_ID = 'default';
@@ -154,9 +155,14 @@ export const resolveAdminActor = async (
 	locals: App.Locals,
 	platform: Readonly<App.Platform> | undefined
 ): Promise<AdminActor | null> => {
+	const currentShopId = locals.shopId || getCurrentShopId();
+
 	if (locals.adminAuth?.provider === 'admin_password') {
 		const auth = locals.adminAuth;
 		if (auth.subject.startsWith('env:')) {
+			if (currentShopId !== DEFAULT_SHOP_ID) {
+				return null;
+			}
 			const envCreds = getEnvAdminCredentials(platform?.env);
 			if (!envCreds || auth.subject !== `env:${envCreds.username}`) {
 				return null;
@@ -169,7 +175,7 @@ export const resolveAdminActor = async (
 				authMethod: 'password',
 				role: 'owner',
 				stylistId: null,
-				shopId: DEFAULT_SHOP_ID,
+				shopId: currentShopId,
 				adminRecord: {
 					lineUserId: actorId,
 					name: auth.name || envCreds.username,
@@ -178,11 +184,22 @@ export const resolveAdminActor = async (
 			};
 		}
 
-		const db = initDb(platform);
+		// Multi-tenant session isolation: Shop A's cookie cannot open Shop B
+		if (auth.shopId && auth.shopId !== currentShopId) {
+			return null;
+		}
+
+		const db = initDb(platform, currentShopId);
 		const [account] = await db
 			.select()
 			.from(adminAccounts)
-			.where(and(eq(adminAccounts.username, auth.subject), eq(adminAccounts.isActive, true)));
+			.where(
+				and(
+					eq(adminAccounts.username, auth.subject),
+					eq(adminAccounts.shopId, currentShopId),
+					eq(adminAccounts.isActive, true)
+				)
+			);
 		if (!account) return null;
 
 		const actorId = `admin:${account.username}`;
@@ -193,7 +210,7 @@ export const resolveAdminActor = async (
 			authMethod: 'password',
 			role: account.role === 'owner' ? 'owner' : 'stylist',
 			stylistId: account.role === 'owner' ? null : (account.stylistId ?? null),
-			shopId: account.shopId || DEFAULT_SHOP_ID,
+			shopId: account.shopId || currentShopId,
 			adminRecord: {
 				lineUserId: actorId,
 				name: account.displayName,
@@ -202,7 +219,7 @@ export const resolveAdminActor = async (
 		};
 	}
 
-	if (locals.auth?.provider === 'line') {
+	if (locals.lineEnabled !== false && locals.auth?.provider === 'line') {
 		const adminRecord = await getAdminRecord(platform, locals.auth.subject);
 		if (!adminRecord) return null;
 		return {
@@ -212,7 +229,7 @@ export const resolveAdminActor = async (
 			authMethod: 'line',
 			role: 'owner',
 			stylistId: null,
-			shopId: DEFAULT_SHOP_ID,
+			shopId: currentShopId,
 			adminRecord
 		};
 	}

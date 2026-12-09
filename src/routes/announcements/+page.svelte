@@ -1,9 +1,13 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import SitePage from '$lib/components/SitePage.svelte';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
+	$: shop = (page.data?.shopContext as PublicShopContext | undefined) ?? null;
+	$: basePath = shop?.basePath || '';
+	$: shopName = shop?.name || 'JO造型髮藝';
 
 	const formatTaiwanDate = (value: Date | string | number) => {
 		const date = new Date(typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value);
@@ -12,8 +16,8 @@
 </script>
 
 <svelte:head>
-	<title>最新公告 — JO造型髮藝</title>
-	<meta name="description" content="JO造型髮藝最新公告。" />
+	<title>最新公告 — {shopName}</title>
+	<meta name="description" content="{shopName}最新公告。" />
 </svelte:head>
 
 <SitePage current="announcements">
@@ -27,7 +31,7 @@
 				<h1 class="mt-3 text-3xl font-bold tracking-tight text-[#2B2D30] sm:text-4xl">最新公告</h1>
 			</div>
 			<a
-				href={resolve('/')}
+				href={shopHref(basePath, '/')}
 				class="inline-flex items-center rounded-2xl bg-[#2B2D30] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#1B1D1F]"
 			>
 				立即線上預約

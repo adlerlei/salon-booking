@@ -1,5 +1,5 @@
 import { and, desc, eq, gte, inArray, isNotNull, lte, or } from 'drizzle-orm';
-import { DEFAULT_SHOP_ID } from '$lib/server/admin';
+import { getCurrentShopId } from '$lib/server/tenant';
 import {
 	findOrCreateCustomerForCheckout,
 	normalizePhone,
@@ -129,10 +129,11 @@ const getPrevMonth = (ym: string) => {
 
 const attachItemsToTransactions = async (
 	platform: Readonly<App.Platform> | undefined,
-	txRows: TransactionRecord[]
+	txRows: TransactionRecord[],
+	shopId = getCurrentShopId()
 ): Promise<TransactionWithItems[]> => {
 	if (txRows.length === 0) return [];
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const txIds = txRows.map((tx) => tx.id);
 	const itemRows: TransactionItemRecord[] = [];
 
@@ -178,7 +179,7 @@ export const createTransaction = async (
 		items: TransactionItemInput[];
 	},
 	actorId: string,
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ): Promise<TransactionWithItems> => {
 	if (!VALID_PAYMENT_METHODS.has(input.paymentMethod)) {
 		throw new Error('不支援的收款方式');
@@ -187,7 +188,7 @@ export const createTransaction = async (
 		throw new Error('請至少加入一項服務或商品再結帳');
 	}
 
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const cleanAppointmentId =
 		typeof input.appointmentId === 'string' && input.appointmentId.trim()
 			? input.appointmentId.trim()
@@ -371,9 +372,9 @@ export const voidTransaction = async (
 	platform: Readonly<App.Platform> | undefined,
 	transactionId: string,
 	voidReason?: string,
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ) => {
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const [existing] = await db
 		.select()
 		.from(transactions)
@@ -408,10 +409,10 @@ export const voidTransaction = async (
 
 export const getPosDashboardReport = async (
 	platform: Readonly<App.Platform> | undefined,
-	shopId = DEFAULT_SHOP_ID,
+	shopId = getCurrentShopId(),
 	options?: { date?: string; month?: string; stylistIdFilter?: string | null }
 ): Promise<PosDashboardReport> => {
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const todayParts = getTaipeiNowParts();
 	const todayStr = todayParts.dateString;
 	const currentMonthStr = todayStr.slice(0, 7);
@@ -473,7 +474,7 @@ export const getPosDashboardReport = async (
 			)
 	]);
 
-	const allTransactions = await attachItemsToTransactions(platform, rawTransactions);
+	const allTransactions = await attachItemsToTransactions(platform, rawTransactions, shopId);
 
 	const dayTransactions = allTransactions.filter((tx) => tx.paidDate === targetDate);
 	const dayCompleted = dayTransactions.filter((tx) => tx.status === 'completed');

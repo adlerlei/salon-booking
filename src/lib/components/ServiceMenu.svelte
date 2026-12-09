@@ -1,6 +1,9 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { serviceGroups } from '$lib/services';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
+
+	const basePath = $derived((page.data?.shopContext as PublicShopContext | undefined)?.basePath || '');
 </script>
 
 <div class="grid gap-5 lg:grid-cols-3">
@@ -64,7 +67,7 @@
 
 			<div class="border-t border-[#EFEBE3] bg-[#FCFBF8] px-6 py-3.5">
 				<a
-					href={resolve('/')}
+					href={shopHref(basePath, '/')}
 					class="inline-flex items-center gap-1.5 text-sm font-medium transition-opacity hover:opacity-80"
 					style="color: {group.ink}"
 				>

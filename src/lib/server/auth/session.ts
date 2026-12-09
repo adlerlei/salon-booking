@@ -2,6 +2,7 @@ import type { AuthIdentity, AuthProvider } from './types';
 
 const USER_SESSION_COOKIE = 'salon_user_session';
 const ADMIN_SESSION_COOKIE = 'salon_admin_session';
+const SUPERADMIN_SESSION_COOKIE = 'salon_superadmin_session';
 const SESSION_VERSION = 'v2';
 
 type SessionEnv = Pick<Env, 'LINE_SESSION_SECRET'>;
@@ -54,7 +55,10 @@ const sign = async (value: string, secret: string) => {
 };
 
 const isAuthProvider = (value: unknown): value is AuthProvider =>
-	value === 'line' || value === 'guest' || value === 'admin_password';
+	value === 'line' ||
+	value === 'guest' ||
+	value === 'admin_password' ||
+	value === 'superadmin';
 
 export const createAuthSession = async (identity: AuthIdentity, env: Env | undefined) => {
 	const payload = {
@@ -63,7 +67,8 @@ export const createAuthSession = async (identity: AuthIdentity, env: Env | undef
 		s: identity.subject,
 		n: identity.name || undefined,
 		e: identity.email || undefined,
-		ph: identity.phone || undefined
+		ph: identity.phone || undefined,
+		sid: identity.shopId || undefined
 	};
 	const encodedPayload = toBase64Url(encoder.encode(JSON.stringify(payload)));
 	const signature = await sign(encodedPayload, getSecret(env));
@@ -98,6 +103,7 @@ export const readAuthSession = async (
 				n?: unknown;
 				e?: unknown;
 				ph?: unknown;
+				sid?: unknown;
 			};
 			if (!isAuthProvider(payload.p) || typeof payload.s !== 'string' || !payload.s) {
 				return null;
@@ -107,7 +113,8 @@ export const readAuthSession = async (
 				subject: payload.s,
 				name: typeof payload.n === 'string' ? payload.n : null,
 				email: typeof payload.e === 'string' ? payload.e : null,
-				phone: typeof payload.ph === 'string' ? payload.ph : null
+				phone: typeof payload.ph === 'string' ? payload.ph : null,
+				shopId: typeof payload.sid === 'string' ? payload.sid : null
 			};
 		} catch {
 			return null;
@@ -135,6 +142,7 @@ export const readUserSession = async (sessionValue: string | undefined, env: Env
 
 export const userSessionCookieName = USER_SESSION_COOKIE;
 export const adminSessionCookieName = ADMIN_SESSION_COOKIE;
+export const superAdminSessionCookieName = SUPERADMIN_SESSION_COOKIE;
 
 export const sessionCookieOptions = (url: URL) => ({
 	path: '/',

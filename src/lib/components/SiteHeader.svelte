@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
 
 	let {
 		current = '',
@@ -12,6 +13,10 @@
 	} = $props();
 
 	let open = $state(false);
+	const shop = $derived((page.data?.shopContext as PublicShopContext | undefined) ?? null);
+	const basePath = $derived(shop?.basePath || '');
+	const shopName = $derived(shop?.name || 'JO造型髮藝');
+	const monogram = $derived((shop?.name || 'JO').slice(0, 2).toUpperCase());
 
 	const navLinks = [
 		{ href: '/home' as const, label: '首頁', key: 'home' },
@@ -36,21 +41,21 @@
 <header class="sticky top-1 z-30 border-b border-[#E5E0D8] bg-[#F9F7F3]/92 backdrop-blur-md">
 	<div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
 		<a
-			href={resolve('/home')}
+			href={shopHref(basePath, '/home')}
 			class="group flex min-w-0 items-center gap-2.5 rounded-xl py-0.5 transition-opacity hover:opacity-90"
 		>
 			<span
 				class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2B2D30] text-xs font-bold tracking-wider text-[#F9F7F3] shadow-xs"
 				aria-hidden="true"
 			>
-				JO
+				{monogram}
 				<span
 					class="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#F9F7F3] bg-[#DB9B66]"
 				></span>
 			</span>
 			<span class="min-w-0">
 				<span class="block truncate text-base font-bold tracking-wide text-[#2B2D30] sm:text-lg">
-					JO造型髮藝
+					{shopName}
 				</span>
 				<span class="hidden text-[10px] font-medium tracking-[0.2em] text-[#848990] uppercase sm:block">
 					Hair Salon
@@ -61,7 +66,7 @@
 		<nav aria-label="主導覽" class="hidden items-center gap-1 text-sm font-medium lg:flex">
 			{#each navLinks as link}
 				<a
-					href={resolve(link.href)}
+					href={shopHref(basePath, link.href)}
 					aria-current={current === link.key ? 'page' : undefined}
 					class={`rounded-full px-3.5 py-2 transition-colors ${linkClass(link.key)}`}
 				>
@@ -93,7 +98,7 @@
 			{/if}
 
 			<a
-				href={resolve('/')}
+				href={shopHref(basePath, '/')}
 				aria-current={current === 'book' ? 'page' : undefined}
 				class={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all ${
 					current === 'book'
@@ -147,7 +152,7 @@
 				<div class="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
 					{#each navLinks as link}
 						<a
-							href={resolve(link.href)}
+							href={shopHref(basePath, link.href)}
 							aria-current={current === link.key ? 'page' : undefined}
 							class={`flex min-h-11 items-center justify-center rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${linkClass(link.key)}`}
 							onclick={() => (open = false)}

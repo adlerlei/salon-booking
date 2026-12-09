@@ -60,6 +60,8 @@ case "$CMD" in
       LINE_SESSION_SECRET="${LINE_SESSION_SECRET:-sandbox-local-secret-0123456789abcdef}" \
       ADMIN_USERNAME="${ADMIN_USERNAME:-owner}" \
       ADMIN_PASSWORD="${ADMIN_PASSWORD:-owner1234}" \
+      SUPER_ADMIN_USERNAME="${SUPER_ADMIN_USERNAME:-superadmin}" \
+      SUPER_ADMIN_PASSWORD="${SUPER_ADMIN_PASSWORD:-super1234}" \
       node "$ROOT_DIR/build/index.js" >"$LOG_FILE" 2>&1 &
     echo $! >"$PID_FILE"
 
@@ -74,10 +76,10 @@ case "$CMD" in
 =============================================================
 🧪 Salon Booking 本機 Node + SQLite3 隔離沙盒已就緒
 -------------------------------------------------------------
-• 官網首頁 ： ${BASE_URL}/home
-• 線上預約 ： ${BASE_URL}/
-• 營業後台 ： ${BASE_URL}/admin
-• 老闆帳號 ： ${ADMIN_USERNAME:-owner} / ${ADMIN_PASSWORD:-owner1234}
+• 平台官網 ： ${BASE_URL}/platform
+• 自助註冊 ： ${BASE_URL}/register
+• 超管後台 ： ${BASE_URL}/superadmin  (帳號：${SUPER_ADMIN_USERNAME:-superadmin} / ${SUPER_ADMIN_PASSWORD:-super1234})
+• 示範門市 ： ${BASE_URL}/home  |  ${BASE_URL}/admin  (老闆：${ADMIN_USERNAME:-owner} / ${ADMIN_PASSWORD:-owner1234})
 • 資料位置 ： ${SANDBOX_DIR}
 • 停止／重置： npm run sandbox:stop | npm run sandbox:reset
 =============================================================
