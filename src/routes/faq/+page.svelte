@@ -1,6 +1,10 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import SitePage from '$lib/components/SitePage.svelte';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
+
+	const shop = $derived((page.data?.shopContext as PublicShopContext | undefined) ?? null);
+	const basePath = $derived(shop?.basePath || '');
 
 	const faqs = [
 		{
@@ -85,13 +89,13 @@
 					</p>
 					<div class="mt-5 flex flex-wrap items-center gap-3">
 						<a
-							href={resolve('/')}
+							href={shopHref(basePath, '/')}
 							class="inline-flex items-center rounded-2xl bg-[#2B2D30] px-5 py-3 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#1B1D1F]"
 						>
 							立即預約
 						</a>
 						<a
-							href={resolve('/my-bookings')}
+							href={shopHref(basePath, '/my-bookings')}
 							class="inline-flex items-center rounded-2xl border border-[#EBCFD2] bg-[#FAF0F1] px-5 py-3 text-sm font-medium text-[#B05E65] transition-colors hover:bg-[#F5E3E5]"
 						>
 							前往取消預約

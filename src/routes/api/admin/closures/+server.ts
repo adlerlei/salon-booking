@@ -2,7 +2,7 @@ import { json } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { getDbErrorMessage, initDb, isD1QuotaExceededError } from '$lib/server/db';
 import { closures } from '$lib/server/db/schema';
-import { requireAdmin } from '$lib/server/admin';
+import { requireAdmin, requireOwner } from '$lib/server/admin';
 
 export async function GET({ locals, platform }) {
 	try {
@@ -28,7 +28,7 @@ export async function GET({ locals, platform }) {
 
 export async function POST({ request, locals, platform }) {
 	try {
-		const auth = await requireAdmin(locals, platform);
+		const auth = await requireOwner(locals, platform);
 		if ('error' in auth) return auth.error;
 
 		const body = await request.json();
@@ -98,7 +98,7 @@ export async function POST({ request, locals, platform }) {
 
 export async function DELETE({ request, locals, platform }) {
 	try {
-		const auth = await requireAdmin(locals, platform);
+		const auth = await requireOwner(locals, platform);
 		if ('error' in auth) return auth.error;
 
 		const body = await request.json();

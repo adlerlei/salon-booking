@@ -1,12 +1,17 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import ServiceMenu from '$lib/components/ServiceMenu.svelte';
 	import SitePage from '$lib/components/SitePage.svelte';
+	import { shopHref, type PublicShopContext } from '$lib/shopPath';
+
+	const shop = $derived((page.data?.shopContext as PublicShopContext | undefined) ?? null);
+	const basePath = $derived(shop?.basePath || '');
+	const shopName = $derived(shop?.name || 'JO造型髮藝');
 </script>
 
 <svelte:head>
-	<title>服務項目｜JO造型髮藝</title>
-	<meta name="description" content="JO造型髮藝剪髮、染燙、護髮與頭皮保養項目與預估時間。" />
+	<title>服務項目｜{shopName}</title>
+	<meta name="description" content="{shopName}剪髮、染燙、護髮與頭皮保養項目與預估時間。" />
 </svelte:head>
 
 <SitePage current="services">
@@ -27,14 +32,14 @@
 					</p>
 					<div class="mt-5 flex flex-wrap items-center gap-3">
 						<a
-							href={resolve('/')}
+							href={shopHref(basePath, '/')}
 							class="inline-flex items-center gap-2 rounded-2xl bg-[#2B2D30] px-5 py-3 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#1B1D1F]"
 						>
 							<span>立即線上預約</span>
 							<span aria-hidden="true">→</span>
 						</a>
 						<a
-							href={resolve('/faq')}
+							href={shopHref(basePath, '/faq')}
 							class="inline-flex items-center rounded-2xl border border-[#E5E0D8] bg-[#F9F7F3] px-5 py-3 text-sm font-medium text-[#2B2D30] transition-colors hover:bg-[#F4F0E8]"
 						>
 							查看預約說明

@@ -2,6 +2,7 @@ import { buildPushPayload } from '@block65/webcrypto-web-push';
 import { eq } from 'drizzle-orm';
 import { initDb } from '$lib/server/db';
 import { pushSubscriptions } from '$lib/server/db/schema';
+import { getTenantContext } from '$lib/server/tenant';
 import {
 	buildBookingNotificationText,
 	DEFAULT_ADMIN_DASHBOARD_URL,
@@ -88,6 +89,7 @@ export const notifyWebPushAboutNewBooking = async (
 		return { sent: false, reason: 'no_subscriptions' as const, delivered: 0 };
 	}
 
+	const tenant = getTenantContext();
 	const adminUrl =
 		platform?.env?.LINE_NOTIFICATION_ADMIN_URL ||
 		process.env.LINE_NOTIFICATION_ADMIN_URL ||
@@ -101,9 +103,9 @@ export const notifyWebPushAboutNewBooking = async (
 	};
 
 	const notificationPayload = JSON.stringify({
-		title: 'JO造型髮藝・新預約',
+		title: `${tenant?.shopName || 'JO造型髮藝'}・新預約`,
 		body: `${payload.customerName}／${payload.serviceType}`,
-		url: '/admin',
+		url: tenant?.basePath ? `${tenant.basePath}/admin` : '/admin',
 		text: bodyText
 	});
 

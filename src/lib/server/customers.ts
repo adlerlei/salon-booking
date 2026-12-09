@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm';
-import { DEFAULT_SHOP_ID } from '$lib/server/admin';
+import { getCurrentShopId } from '$lib/server/tenant';
 import { initDb } from '$lib/server/db';
 import { appointments, customers, transactionItems, transactions } from '$lib/server/db/schema';
 import type {
@@ -51,7 +51,7 @@ export const findOrCreateCustomerForCheckout = async (
 		return null;
 	}
 
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	let existing: CustomerRecord | undefined;
 
 	if (cleanId) {
@@ -139,7 +139,7 @@ export const recalculateCustomerMetrics = async (
 	shopId: string,
 	customerId: string
 ) => {
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const completed: TransactionRecord[] = await db
 		.select()
 		.from(transactions)
@@ -192,9 +192,9 @@ export const recalculateCustomerMetrics = async (
 
 export const backfillUnlinkedTransactions = async (
 	platform: Readonly<App.Platform> | undefined,
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ) => {
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const unlinked: TransactionRecord[] = await db
 		.select()
 		.from(transactions)
@@ -258,10 +258,10 @@ export const backfillUnlinkedTransactions = async (
 
 export const listCustomers = async (
 	platform: Readonly<App.Platform> | undefined,
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ): Promise<CustomerRecord[]> => {
 	await backfillUnlinkedTransactions(platform, shopId);
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	return db
 		.select()
 		.from(customers)
@@ -276,9 +276,9 @@ export const listCustomers = async (
 export const getCustomerDetail = async (
 	platform: Readonly<App.Platform> | undefined,
 	customerId: string,
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ): Promise<CustomerDetail | null> => {
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const [customer] = await db
 		.select()
 		.from(customers)
@@ -331,9 +331,9 @@ export const updateCustomerProfile = async (
 		phone?: string | null;
 		preferences?: string | null;
 	},
-	shopId = DEFAULT_SHOP_ID
+	shopId = getCurrentShopId()
 ) => {
-	const db = initDb(platform);
+	const db = initDb(platform, shopId);
 	const [existing] = await db
 		.select()
 		.from(customers)

@@ -1,6 +1,10 @@
 import { drizzle } from 'drizzle-orm/d1';
-import { dev } from '$app/environment';
+import { getCurrentShopId } from '$lib/server/tenant';
+import { getShopPlatformMeta, getShopSqliteDb, type ShopPlatformMeta } from './sqlite';
 
+export { getCurrentShopId };
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export let db: any;
 
 const collectErrorMessages = (error: unknown): string[] => {
@@ -44,16 +48,31 @@ export const getDbErrorMessage = (error: unknown, fallback: string) => {
 	return causeMsg ? `${fallback}（${causeMsg}）` : fallback;
 };
 
-export const initDb = (platform: Readonly<App.Platform> | undefined) => {
-	// 移除 if (db) return db; 以避免 Drizzle 快取住舊的 SQL 結構（開發階段 HMR 常見問題）
-	// if (db) return db;
+export const getShopMetaSafe = (
+	platform: Readonly<App.Platform> | undefined,
+	shopId = getCurrentShopId()
+): ShopPlatformMeta => {
+	if (platform?.env?.salon_booking_db) {
+		return {
+			id: shopId,
+			slug: 'jo-salon',
+			name: 'JO造型髮藝',
+			customDomain: 'jo-salon.jianyinlyu.com',
+			plan: 'pro',
+			subscriptionStatus: 'active',
+			lineEnabled: true,
+			isActive: true
+		};
+	}
+	return getShopPlatformMeta(shopId);
+};
 
-	// 如果在本地開發環境且沒有綁定 D1，可以維持原有的 local sqlite 邏輯
-	// 但為了部署一致性，我們直接抓取 Cloudflare 綁定
+export const initDb = (platform: Readonly<App.Platform> | undefined, shopId = getCurrentShopId()) => {
 	if (platform?.env?.salon_booking_db) {
 		db = drizzle(platform.env.salon_booking_db);
-	} else {
-		throw new Error('Database binding not found');
+		return db;
 	}
+
+	db = getShopSqliteDb(shopId);
 	return db;
 };

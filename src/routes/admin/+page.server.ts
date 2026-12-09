@@ -5,7 +5,7 @@ import {
 	listAdminBookings,
 	resolveAdminActor
 } from '$lib/server/admin';
-import { getDbErrorMessage, initDb } from '$lib/server/db';
+import { getDbErrorMessage, getShopMetaSafe, initDb } from '$lib/server/db';
 import { adminAccounts } from '$lib/server/db/schema';
 import { isWebPushConfigured } from '$lib/server/notifications/webpush';
 import { listCustomers } from '$lib/server/customers';
@@ -20,11 +20,14 @@ import {
 
 export const load: PageServerLoad = async ({ locals, platform }) => {
 	const webPushConfigured = isWebPushConfigured(platform?.env);
+	const shopId = locals.shopId || 'default';
+	const shopMeta = getShopMetaSafe(platform, shopId);
 
-	let hasPasswordLoginConfigured = Boolean(getEnvAdminCredentials(platform?.env));
+	let hasPasswordLoginConfigured =
+		shopId === 'default' && Boolean(getEnvAdminCredentials(platform?.env));
 	if (!hasPasswordLoginConfigured) {
 		try {
-			const db = initDb(platform);
+			const db = initDb(platform, shopId);
 			const rows = await db.select({ id: adminAccounts.id }).from(adminAccounts).limit(1);
 			hasPasswordLoginConfigured = rows.length > 0;
 		} catch {
@@ -38,6 +41,12 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 		return {
 			authState: 'needs-session' as const,
 			authMethod: null,
+			actorRole: null,
+			actorStylistId: null,
+			shopSlug: locals.shopSlug || shopMeta.slug,
+			shopBasePath: locals.shopBasePath || '',
+			shopName: shopMeta.name,
+			lineEnabled: shopMeta.lineEnabled,
 			hasPasswordLoginConfigured,
 			lineUserId: null,
 			adminName: '',
@@ -62,6 +71,11 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 				return {
 					authState: 'needs-session' as const,
 					authMethod: null,
+					actorRole: null,
+					actorStylistId: null,
+					shopSlug: locals.shopSlug || shopMeta.slug,
+					shopBasePath: locals.shopBasePath || '',
+					lineEnabled: shopMeta.lineEnabled,
 					hasPasswordLoginConfigured,
 					lineUserId: null,
 					adminName: '',
@@ -79,6 +93,11 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 			return {
 				authState: 'forbidden' as const,
 				authMethod: 'line' as const,
+				actorRole: null,
+				actorStylistId: null,
+				shopSlug: locals.shopSlug || shopMeta.slug,
+				shopBasePath: locals.shopBasePath || '',
+				lineEnabled: shopMeta.lineEnabled,
 				hasPasswordLoginConfigured,
 				lineUserId: locals.lineUserId,
 				adminName: '',
@@ -94,6 +113,7 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 		}
 
 		await ensureShopDefaults(platform, actor.shopId);
+		const isOwner = actor.role === 'owner';
 
 		const [records, shopSettings, stylists, catalogItems, adminAccountList, posReport, customers] =
 			await Promise.all([
@@ -101,19 +121,29 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 				getShopSettings(platform, actor.shopId),
 				listStylists(platform, actor.shopId),
 				listCatalogItems(platform, actor.shopId),
-				listAdminAccountSummaries(platform, actor.shopId),
-				getPosDashboardReport(platform, actor.shopId),
+				isOwner ? listAdminAccountSummaries(platform, actor.shopId) : Promise.resolve([]),
+				getPosDashboardReport(
+					platform,
+					actor.shopId,
+					isOwner ? undefined : { stylistIdFilter: actor.stylistId ?? '' }
+				),
 				listCustomers(platform, actor.shopId)
 			]);
 
 		return {
 			authState: 'authorized' as const,
 			authMethod: actor.authMethod,
+			actorRole: actor.role,
+			actorStylistId: actor.stylistId,
+			shopSlug: locals.shopSlug || shopMeta.slug,
+			shopBasePath: locals.shopBasePath || '',
+			shopName: shopMeta.name,
+			lineEnabled: shopMeta.lineEnabled,
 			hasPasswordLoginConfigured,
 			lineUserId: actor.lineUserId,
 			adminName: actor.adminName,
 			records,
-			stats: buildAdminDashboardStats(records),
+			stats: isOwner ? buildAdminDashboardStats(records) : null,
 			posReport,
 			customers,
 			shopSettings,
@@ -128,6 +158,12 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 		return {
 			authState: 'error' as const,
 			authMethod: null,
+			actorRole: null,
+			actorStylistId: null,
+			shopSlug: locals.shopSlug || shopMeta.slug,
+			shopBasePath: locals.shopBasePath || '',
+			shopName: shopMeta.name,
+			lineEnabled: shopMeta.lineEnabled,
 			hasPasswordLoginConfigured,
 			lineUserId: locals.lineUserId,
 			adminName: '',

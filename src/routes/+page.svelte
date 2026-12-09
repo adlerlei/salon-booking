@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { fade, slide } from 'svelte/transition';
 	import SitePage from '$lib/components/SitePage.svelte';
 	import { salonServices, serviceGroups } from '$lib/services';
+	import { shopHref } from '$lib/shopPath';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
@@ -56,7 +56,7 @@
 					partySize: d.partySize || '1'
 				});
 				if (d.manageToken) params.set('token', d.manageToken);
-				await goto(`/booking-success?${params.toString()}`);
+				await goto(`${shopHref(data.shopBasePath, '/booking-success')}?${params.toString()}`);
 			} else {
 				error = result.data?.message || '預約失敗，請稍後再試。';
 				isSubmitting = false;
@@ -117,7 +117,7 @@
 			if (data.turnstileEnabled && !turnstileToken) {
 				throw new Error('請先完成防機器人驗證');
 			}
-			const res = await fetch('/api/auth/guest', {
+			const res = await fetch(shopHref(data.shopBasePath, '/api/auth/guest'), {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -152,12 +152,24 @@
 		applyServerAuth();
 
 		try {
-			const res = await fetch('/api/closures');
+			const res = await fetch(shopHref(data.shopBasePath, '/api/closures'));
 			if (res.ok) {
 				const json = (await res.json()) as { closures: Closure[] };
 				freshClosures = json.closures;
 			}
 		} catch {}
+
+		if (!data.lineEnabled) {
+			authMode = 'web';
+			if (!webProfile && data.turnstileEnabled && data.turnstileSiteKey) {
+				try {
+					await loadTurnstile(data.turnstileSiteKey);
+				} catch {
+					// ignore; server will enforce
+				}
+			}
+			return;
+		}
 
 		try {
 			const liffModule = await import('@line/liff');
@@ -169,7 +181,7 @@
 				if (liff.isLoggedIn()) {
 					profile = await liff.getProfile();
 					accessToken = liff.getAccessToken() || '';
-					await fetch('/api/auth/session', {
+					await fetch(shopHref(data.shopBasePath, '/api/auth/session'), {
 						method: 'POST',
 						headers: { 'Content-Type': 'application/json' },
 						body: JSON.stringify({ accessToken })
@@ -185,7 +197,7 @@
 				profile = await liff.getProfile();
 				accessToken = liff.getAccessToken() || '';
 				authMode = 'line';
-				await fetch('/api/auth/session', {
+				await fetch(shopHref(data.shopBasePath, '/api/auth/session'), {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ accessToken })
@@ -454,7 +466,7 @@
 </script>
 
 <svelte:head>
-	<title>JO造型髮藝 專屬預約</title>
+	<title>{data.shopName || 'JO造型髮藝'} 專屬預約</title>
 </svelte:head>
 
 <SitePage
@@ -469,7 +481,7 @@
 				class="bento-card mb-6 flex overflow-hidden rounded-2xl transition-colors hover:border-[#C9DAE8]"
 			>
 				<a
-					href={resolve('/announcements')}
+					href={shopHref(data.shopBasePath, '/announcements')}
 					class="marquee-link flex min-h-12 min-w-0 flex-1 items-center"
 				>
 					<div class="shrink-0 pl-3 pr-2.5">
@@ -586,9 +598,13 @@
 
 						<div class="flex flex-col gap-2 border-t border-[#EFEBE3] pt-4 text-xs text-[#848990]">
 							<p class="leading-relaxed">
-								小提醒：預約成功後請保存專屬管理連結；若您是官方 LINE 熟客，可從圖文選單直接開啟，免填資料。
+								{#if data.lineEnabled}
+									小提醒：預約成功後請保存專屬管理連結；若您是官方 LINE 熟客，可從圖文選單直接開啟，免填資料。
+								{:else}
+									小提醒：預約成功後請保存專屬管理連結，方便日後查看或取消。
+								{/if}
 							</p>
-							<a href={resolve('/my-bookings')} class="w-fit font-medium text-[#B05E65] hover:underline">
+							<a href={shopHref(data.shopBasePath, '/my-bookings')} class="w-fit font-medium text-[#B05E65] hover:underline">
 								已經預約，我要取消 →
 							</a>
 						</div>
