@@ -1761,6 +1761,7 @@
 
 <svelte:head>
 	<title>營業管理後台 — {shopDisplayName}</title>
+	<meta name="robots" content="noindex, nofollow" />
 	<link rel="manifest" href="/manifest.webmanifest" />
 	<meta name="theme-color" content="#2B2D30" />
 	<meta name="apple-mobile-web-app-capable" content="yes" />

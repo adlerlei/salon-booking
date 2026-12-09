@@ -1,5 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import JsonLd from '$lib/components/JsonLd.svelte';
+	import {
+		PLATFORM_NAME,
+		PLATFORM_OG_IMAGE,
+		PLATFORM_ORIGIN,
+		registerJsonLd
+	} from '$lib/seo-platform';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -131,7 +138,24 @@
 
 <svelte:head>
 	<title>開通我的髮廊｜SalonOS 14 天免費試用</title>
+	<meta
+		name="description"
+		content="1 分鐘免綁信用卡開通 SalonOS 美髮預約與 POS 收銀工作台：取得專屬預約官網、設定服務價目與設計師分權帳號，免費試用 14 天。"
+	/>
+	<meta name="robots" content="index, follow" />
+	<link rel="canonical" href={`${PLATFORM_ORIGIN}/register`} />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content={PLATFORM_NAME} />
+	<meta property="og:title" content="開通我的髮廊｜SalonOS 14 天免費試用" />
+	<meta
+		property="og:description"
+		content="1 分鐘免綁信用卡開通 SalonOS 美髮預約與 POS 收銀工作台，享有獨立資料庫與 PWA 桌面推播。"
+	/>
+	<meta property="og:url" content={`${PLATFORM_ORIGIN}/register`} />
+	<meta property="og:image" content={PLATFORM_OG_IMAGE} />
 </svelte:head>
+
+<JsonLd data={registerJsonLd} />
 
 <div class="salon-shell min-h-[calc(100vh-4px)] text-[#2B2D30]">
 	<header class="border-b border-[#E5E0D8] bg-[#F9F7F3]/92 backdrop-blur-md">

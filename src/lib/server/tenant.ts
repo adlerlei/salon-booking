@@ -27,6 +27,7 @@ export const RESERVED_SLUGS = new Set([
 	'sitemap.xml',
 	'robots.txt',
 	'llms.txt',
+	'llms-full.txt',
 	'manifest.webmanifest',
 	'service-worker.js',
 	'_app',

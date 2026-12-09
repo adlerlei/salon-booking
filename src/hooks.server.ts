@@ -29,7 +29,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 	};
 	let shopBasePath = '';
 
+	const isPlatformHostRoot = event.url.hostname === 'salon.jianyinlyu.com' && path === '/';
 	const isPlatformOrStatic =
+		isPlatformHostRoot ||
+		path === '/robots.txt' ||
+		path === '/sitemap.xml' ||
+		path === '/llms.txt' ||
+		path === '/llms-full.txt' ||
 		path.startsWith('/_app/') ||
 		path.startsWith('/api/platform/') ||
 		path.startsWith('/api/superadmin/') ||
@@ -126,7 +132,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	);
 
 	if (
-		path === '/' ||
+		(path === '/' && !isPlatformHostRoot) ||
 		path.startsWith('/api/') ||
 		path.startsWith('/admin') ||
 		path.includes('/admin') ||
@@ -135,6 +141,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 		path.startsWith('/register')
 	) {
 		response.headers.set('Cache-Control', 'no-store');
+	} else if ((isPlatformHostRoot || path === '/platform') && !response.headers.has('Cache-Control')) {
+		response.headers.set('Cache-Control', 'public, max-age=300');
 	}
 
 	return response;

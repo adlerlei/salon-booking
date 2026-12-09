@@ -18,6 +18,7 @@ const RESERVED_PREFIXES = new Set([
 	'sitemap.xml',
 	'robots.txt',
 	'llms.txt',
+	'llms-full.txt',
 	'manifest.webmanifest',
 	'service-worker.js',
 	'_app',

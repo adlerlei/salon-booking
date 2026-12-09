@@ -136,6 +136,7 @@
 
 <svelte:head>
 	<title>平台超級管理員控制台｜SalonOS</title>
+	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
 <div class="admin-morandi-shell min-h-[calc(100vh-4px)] text-[#2B2D30]">

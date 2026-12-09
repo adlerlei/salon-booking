@@ -4,6 +4,7 @@ import { getShopSettings } from '$lib/server/shop';
 export const load: LayoutServerLoad = async ({ locals, platform, url }) => {
 	const pathname = url.pathname;
 	const isPlatformRoute =
+		(url.hostname === 'salon.jianyinlyu.com' && pathname === '/') ||
 		pathname === '/platform' ||
 		pathname.startsWith('/platform/') ||
 		pathname === '/register' ||

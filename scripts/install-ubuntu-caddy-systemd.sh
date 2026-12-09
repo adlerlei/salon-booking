@@ -42,6 +42,7 @@ NODE_BIN=""
 for cand in "$USER_HOME"/.nvm/versions/node/v22*/bin/node "$USER_HOME"/.nvm/versions/node/v20*/bin/node /usr/local/bin/node /usr/bin/node; do
   if [[ -x "$cand" ]]; then
     NODE_BIN="$cand"
+    break
   fi
 done
 if [[ -z "$NODE_BIN" ]]; then
@@ -95,7 +96,10 @@ ${domain} {
 	request_body {
 		max_size 25MB
 	}
-	reverse_proxy 127.0.0.1:${APP_PORT}
+	reverse_proxy 127.0.0.1:${APP_PORT} {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
 }
 EOF
   fi
