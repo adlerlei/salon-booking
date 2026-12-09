@@ -9,12 +9,15 @@ export const DEFAULT_SHOP_ID = 'default';
 type AdminBookingRecord = typeof appointments.$inferSelect;
 export type AdminRecord = typeof admins.$inferSelect;
 
+export type AdminRole = 'owner' | 'stylist';
+
 export type AdminActor = {
 	actorId: string;
 	lineUserId: string;
 	adminName: string;
 	authMethod: 'line' | 'password';
-	role: 'owner' | 'staff';
+	role: AdminRole;
+	stylistId: string | null;
 	shopId: string;
 	adminRecord: AdminRecord;
 };
@@ -165,6 +168,7 @@ export const resolveAdminActor = async (
 				adminName: auth.name || envCreds.username,
 				authMethod: 'password',
 				role: 'owner',
+				stylistId: null,
 				shopId: DEFAULT_SHOP_ID,
 				adminRecord: {
 					lineUserId: actorId,
@@ -187,7 +191,8 @@ export const resolveAdminActor = async (
 			lineUserId: actorId,
 			adminName: account.displayName,
 			authMethod: 'password',
-			role: account.role,
+			role: account.role === 'owner' ? 'owner' : 'stylist',
+			stylistId: account.role === 'owner' ? null : (account.stylistId ?? null),
 			shopId: account.shopId || DEFAULT_SHOP_ID,
 			adminRecord: {
 				lineUserId: actorId,
@@ -206,6 +211,7 @@ export const resolveAdminActor = async (
 			adminName: adminRecord.name,
 			authMethod: 'line',
 			role: 'owner',
+			stylistId: null,
 			shopId: DEFAULT_SHOP_ID,
 			adminRecord
 		};
@@ -235,6 +241,18 @@ export const requireAdmin = async (
 	}
 
 	return { lineUserId: actor.lineUserId, adminRecord: actor.adminRecord, actor };
+};
+
+export const requireOwner = async (
+	locals: App.Locals,
+	platform: Readonly<App.Platform> | undefined
+) => {
+	const auth = await requireAdmin(locals, platform);
+	if ('error' in auth) return auth;
+	if (auth.actor.role !== 'owner') {
+		return { error: json({ success: false, message: '此功能僅限店家老闆操作' }, { status: 403 }) };
+	}
+	return auth;
 };
 
 export const listAdminRecords = async (platform: Readonly<App.Platform> | undefined) => {

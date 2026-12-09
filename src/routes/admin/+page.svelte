@@ -153,9 +153,15 @@
 	let accountUsername = $state('');
 	let accountDisplayName = $state('');
 	let accountPassword = $state('');
-	let accountRole = $state<'owner' | 'staff'>('owner');
+	let accountRole = $state<'owner' | 'stylist'>('owner');
+	let accountStylistId = $state('');
 	let accountSaving = $state(false);
 	let accountMessage = $state('');
+
+	const actorRole = $derived<'owner' | 'stylist'>(data.actorRole === 'stylist' ? 'stylist' : 'owner');
+	const actorStylistId = $derived(data.actorStylistId ?? null);
+	const isOwner = $derived(actorRole === 'owner');
+	const lineEnabled = $derived(data.lineEnabled ?? true);
 
 	// Content management
 	let contentMode = $state<'announcements' | 'articles'>('announcements');
@@ -245,9 +251,14 @@
 	);
 
 	const accountRoleOptions = [
-		{ value: 'owner', label: '老闆', hint: '完整管理' },
-		{ value: 'staff', label: '設計師／店員', hint: '櫃檯日常操作' }
+		{ value: 'owner', label: '老闆', hint: '完整管理與總營收' },
+		{ value: 'stylist', label: '設計師', hint: '預約・結帳・僅看個人業績' }
 	] as const;
+
+	const accountStylistOptions = $derived([
+		{ value: '', label: '尚未綁定設計師' },
+		...stylists.filter((s) => s.isActive).map((s) => ({ value: s.id, label: s.name }))
+	]);
 	const activeServiceItems = $derived(
 		catalogItems.filter((item) => item.isActive && item.itemType === 'service')
 	);
@@ -797,7 +808,8 @@
 					username: accountUsername.trim(),
 					displayName: accountDisplayName.trim() || accountUsername.trim(),
 					password: accountPassword || undefined,
-					role: accountRole
+					role: accountRole,
+					stylistId: accountRole === 'stylist' ? accountStylistId || null : null
 				})
 			});
 			const json = (await res.json()) as {
@@ -813,7 +825,8 @@
 			accountUsername = '';
 			accountDisplayName = '';
 			accountPassword = '';
-			accountMessage = '已儲存櫃檯帳號設定';
+			accountStylistId = '';
+			accountMessage = '已儲存帳號與權限設定';
 		} finally {
 			accountSaving = false;
 		}
@@ -1364,7 +1377,12 @@
 			startPolling();
 			loadClosures();
 			void syncWebPushState({ autoEnable: true });
-			loadContent();
+			if (isOwner) {
+				loadContent();
+			}
+			if (!isOwner && !['agenda', 'pos', 'stats', 'customers'].includes(activeTab)) {
+				activeTab = 'agenda';
+			}
 			return;
 		}
 
@@ -1654,7 +1672,27 @@
 		}
 	];
 
-	const activeNavItem = $derived(navItems.find((item) => item.id === activeTab) ?? navItems[0]);
+	const visibleNavItems = $derived(
+		navItems
+			.filter((item) => isOwner || ['agenda', 'pos', 'stats', 'customers'].includes(item.id))
+			.map((item) =>
+				item.id === 'stats' && !isOwner
+					? {
+							...item,
+							label: '我的業績',
+							subtitle: '個人今日／當月業績、來客數與服務項目明細'
+						}
+					: item
+			)
+	);
+
+	const visibleNavGroups = $derived(
+		navGroups.filter((group) => visibleNavItems.some((item) => item.group === group.id))
+	);
+
+	const activeNavItem = $derived(
+		visibleNavItems.find((item) => item.id === activeTab) ?? visibleNavItems[0]
+	);
 </script>
 
 {#snippet navIcon(id: AdminTab)}
@@ -1732,8 +1770,8 @@
 				</div>
 
 				<nav aria-label="後台功能選單" class="flex-1 space-y-5 overflow-y-auto px-3.5 py-5">
-					{#each navGroups as group (group.id)}
-						{@const groupItems = navItems.filter((item) => item.group === group.id)}
+					{#each visibleNavGroups as group (group.id)}
+						{@const groupItems = visibleNavItems.filter((item) => item.group === group.id)}
 						<div>
 							<p class="mb-2 px-2.5 text-[11px] font-bold tracking-[0.14em] text-[#848990] uppercase">
 								{group.label}
@@ -1792,19 +1830,21 @@
 							</div>
 						</div>
 						<div class="mt-3 rounded-xl bg-white/90 px-3 py-2 ring-1 ring-[#EAE3D8]/80">
-							<p class="text-[11px] text-[#848990]">今日實收營業額</p>
+							<p class="text-[11px] text-[#848990]">{isOwner ? '今日實收營業額' : '今日個人業績'}</p>
 							<p class="mt-0.5 text-lg font-bold tabular-nums text-[#B2723E]">
 								NT$ {(posReport?.day.revenue ?? 0).toLocaleString()}
 							</p>
 						</div>
-						<div class="mt-2 grid grid-cols-2 gap-2">
-							<div class="rounded-xl bg-white/85 px-3 py-2 ring-1 ring-[#EAE3D8]/80">
-								<p class="text-[11px] text-[#848990]">今日預約</p>
-								<p class="mt-0.5 text-lg font-bold tabular-nums text-[#2B2D30]">
-									{stats?.day.visitorCount ?? 0}
-									<span class="ml-0.5 text-[11px] font-normal text-[#848990]">組</span>
-								</p>
-							</div>
+						<div class="mt-2 {isOwner ? 'grid grid-cols-2 gap-2' : ''}">
+							{#if isOwner}
+								<div class="rounded-xl bg-white/85 px-3 py-2 ring-1 ring-[#EAE3D8]/80">
+									<p class="text-[11px] text-[#848990]">今日預約</p>
+									<p class="mt-0.5 text-lg font-bold tabular-nums text-[#2B2D30]">
+										{stats?.day.visitorCount ?? 0}
+										<span class="ml-0.5 text-[11px] font-normal text-[#848990]">組</span>
+									</p>
+								</div>
+							{/if}
 							<div class="rounded-xl bg-white/85 px-3 py-2 ring-1 ring-[#EAE3D8]/80">
 								<p class="text-[11px] text-[#848990]">待服務</p>
 								<p class="mt-0.5 text-lg font-bold tabular-nums text-[#3F6686]">
@@ -1891,6 +1931,15 @@
 								<span class="hidden max-w-32 truncate text-xs font-medium text-[#2B2D30] sm:inline sm:text-sm">
 									{data.adminName || profile?.displayName || '管理員'}
 								</span>
+								<span
+									class={`hidden rounded-full px-2 py-0.5 text-[10px] font-bold sm:inline ${
+										isOwner
+											? 'bg-[#EDF3F8] text-[#3F6686]'
+											: 'bg-[#F2EFF9] text-[#6A5D93]'
+									}`}
+								>
+									{isOwner ? '老闆' : '設計師'}
+								</span>
 							</div>
 
 							<button
@@ -1910,7 +1959,7 @@
 					aria-label="行動版後台選單"
 					class="flex gap-2 overflow-x-auto border-b border-[#EFEAE2] bg-white/80 px-4 py-2.5 lg:hidden"
 				>
-					{#each navItems as item (item.id)}
+					{#each visibleNavItems as item (item.id)}
 						{@const active = activeTab === item.id}
 						{@const count = item.badge ? item.badge() : null}
 						<button
@@ -1966,47 +2015,49 @@
 
 					<!-- 1. 預約管理 -->
 					{#if activeTab === 'agenda'}
-						<!-- Lively Morandi KPI Summary Strip -->
-						<div class="grid gap-3.5 sm:grid-cols-3" in:fly={{ y: 8, duration: 200, easing: cubicOut }}>
-							<div class="admin-panel flex items-center justify-between gap-3 px-5 py-4">
-								<div>
-									<p class="text-xs font-medium text-[#848990]">今日預約來客</p>
-									<p class="mt-1 text-2xl font-bold tabular-nums text-[#2B2D30]">
-										{stats?.day.visitorCount ?? 0}
-										<span class="ml-1 text-xs font-normal text-[#848990]">組</span>
-									</p>
+						{#if isOwner}
+							<!-- Lively Morandi KPI Summary Strip (Owner Only) -->
+							<div class="grid gap-3.5 sm:grid-cols-3" in:fly={{ y: 8, duration: 200, easing: cubicOut }}>
+								<div class="admin-panel flex items-center justify-between gap-3 px-5 py-4">
+									<div>
+										<p class="text-xs font-medium text-[#848990]">今日預約來客</p>
+										<p class="mt-1 text-2xl font-bold tabular-nums text-[#2B2D30]">
+											{stats?.day.visitorCount ?? 0}
+											<span class="ml-1 text-xs font-normal text-[#848990]">組</span>
+										</p>
+									</div>
+									<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDF3F8] text-[#3F6686] ring-1 ring-[#C9DAE8]/80">
+										{@render navIcon('agenda')}
+									</span>
 								</div>
-								<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDF3F8] text-[#3F6686] ring-1 ring-[#C9DAE8]/80">
-									{@render navIcon('agenda')}
-								</span>
-							</div>
 
-							<div class="admin-panel flex items-center justify-between gap-3 px-5 py-4">
-								<div>
-									<p class="text-xs font-medium text-[#848990]">待服務總計</p>
-									<p class="mt-1 text-2xl font-bold tabular-nums text-[#735E4D]">
-										{upcomingBookings.length}
-										<span class="ml-1 text-xs font-normal text-[#848990]">筆</span>
-									</p>
+								<div class="admin-panel flex items-center justify-between gap-3 px-5 py-4">
+									<div>
+										<p class="text-xs font-medium text-[#848990]">待服務總計</p>
+										<p class="mt-1 text-2xl font-bold tabular-nums text-[#735E4D]">
+											{upcomingBookings.length}
+											<span class="ml-1 text-xs font-normal text-[#848990]">筆</span>
+										</p>
+									</div>
+									<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F6F1EC] text-[#735E4D] ring-1 ring-[#E3D7CB]/80">
+										{@render navIcon('closures')}
+									</span>
 								</div>
-								<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F6F1EC] text-[#735E4D] ring-1 ring-[#E3D7CB]/80">
-									{@render navIcon('closures')}
-								</span>
-							</div>
 
-							<div class="admin-panel flex items-center justify-between gap-3 px-5 py-4">
-								<div>
-									<p class="text-xs font-medium text-[#848990]">線上服務設計師</p>
-									<p class="mt-1 text-2xl font-bold tabular-nums text-[#6A5D93]">
-										{activeStylists.length}
-										<span class="ml-1 text-xs font-normal text-[#848990]">位</span>
-									</p>
+								<div class="admin-panel flex items-center justify-between gap-3 px-5 py-4">
+									<div>
+										<p class="text-xs font-medium text-[#848990]">線上服務設計師</p>
+										<p class="mt-1 text-2xl font-bold tabular-nums text-[#6A5D93]">
+											{activeStylists.length}
+											<span class="ml-1 text-xs font-normal text-[#848990]">位</span>
+										</p>
+									</div>
+									<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F2EFF9] text-[#6A5D93] ring-1 ring-[#D7D0EA]/80">
+										{@render navIcon('stylists')}
+									</span>
 								</div>
-								<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F2EFF9] text-[#6A5D93] ring-1 ring-[#D7D0EA]/80">
-									{@render navIcon('stylists')}
-								</span>
 							</div>
-						</div>
+						{/if}
 
 						<section class="admin-panel overflow-hidden" in:fly={{ y: 12, duration: 240, easing: cubicOut }}>
 							<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1ECE4] px-5 py-5 sm:px-6">
@@ -2444,6 +2495,8 @@
 								{stylists}
 								{shopSettings}
 								{customers}
+								{actorRole}
+								{actorStylistId}
 								draft={posDraft}
 								reportDate={posReport?.day.date}
 								reportMonth={posReport?.month.month}
@@ -2455,7 +2508,7 @@
 									}
 									posDraft = null;
 								}}
-								onGoSettings={() => (activeTab = 'settings')}
+								onGoSettings={() => (activeTab = isOwner ? 'settings' : 'pos')}
 								onGoStats={() => (activeTab = 'stats')}
 							/>
 						</div>
@@ -2471,8 +2524,8 @@
 							/>
 						</div>
 
-					<!-- 3. 服務與價目 -->
-					{:else if activeTab === 'catalog'}
+					<!-- 3. 服務與價目 (Owner Only) -->
+					{:else if activeTab === 'catalog' && isOwner}
 						<section class="admin-panel overflow-hidden" in:fly={{ y: 12, duration: 240, easing: cubicOut }}>
 							<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1ECE4] px-5 py-5 sm:px-6">
 								<div class="flex items-center gap-3">
@@ -2696,8 +2749,8 @@
 							</div>
 						</section>
 
-					<!-- 3. 設計師管理 -->
-					{:else if activeTab === 'stylists'}
+					<!-- 3. 設計師管理 (Owner Only) -->
+					{:else if activeTab === 'stylists' && isOwner}
 						<section class="admin-panel overflow-hidden" in:fly={{ y: 12, duration: 240, easing: cubicOut }}>
 							<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1ECE4] px-5 py-5 sm:px-6">
 								<div class="flex items-center gap-3">
@@ -2776,7 +2829,20 @@
 														</p>
 													</div>
 												</div>
-												<div class="flex items-center gap-3">
+												<div class="flex items-center gap-2.5">
+													<button
+														type="button"
+														onclick={() => {
+															accountRole = 'stylist';
+															accountStylistId = stylist.id;
+															accountDisplayName = stylist.name;
+															accountMessage = `已預填設計師「${stylist.name}」，請設定英文登入帳號與密碼後儲存。`;
+															activeTab = 'settings';
+														}}
+														class="rounded-xl border border-[#D7D0EA] bg-[#F2EFF9] px-3 py-1.5 text-xs font-medium text-[#6A5D93] transition-colors hover:bg-[#EAE3F7]"
+													>
+														設定登入帳號
+													</button>
 													<button
 														type="button"
 														onclick={() => {
@@ -2801,13 +2867,15 @@
 							</div>
 						</section>
 
-					<!-- 4. 營業統計 -->
+					<!-- 4. 營業統計 / 我的業績 -->
 					{:else if activeTab === 'stats'}
 						<div in:fly={{ y: 12, duration: 240, easing: cubicOut }}>
 							{#if posReport}
 								<AdminRevenueReport
 									report={posReport}
-									bookingStats={stats}
+									bookingStats={isOwner ? stats : null}
+									role={actorRole}
+									{actorStylistId}
 									busy={posBusy}
 									onReloadReport={reloadPosReport}
 									onVoidTransaction={voidPosTransaction}
@@ -2819,8 +2887,8 @@
 							{/if}
 						</div>
 
-					<!-- 5. 公休設定 -->
-					{:else if activeTab === 'closures'}
+					<!-- 5. 公休設定 (Owner Only) -->
+					{:else if activeTab === 'closures' && isOwner}
 						<div class="grid gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
 							<section class="admin-panel overflow-hidden" in:fly={{ y: 12, duration: 240, easing: cubicOut }}>
 								<div class="flex items-center gap-3 border-b border-[#F1ECE4] px-5 py-5 sm:px-6">
@@ -3006,8 +3074,8 @@
 							</section>
 						</div>
 
-					<!-- 6. 公告與專欄 -->
-					{:else if activeTab === 'content'}
+					<!-- 6. 公告與專欄 (Owner Only) -->
+					{:else if activeTab === 'content' && isOwner}
 						<section class="admin-panel overflow-hidden" in:fly={{ y: 12, duration: 240, easing: cubicOut }}>
 							<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1ECE4] px-5 py-5 sm:px-6">
 								<div class="flex items-center gap-3">
@@ -3216,8 +3284,8 @@
 							</div>
 						</section>
 
-					<!-- 7. 店家設定 -->
-					{:else if activeTab === 'settings'}
+					<!-- 7. 店家設定 (Owner Only) -->
+					{:else if activeTab === 'settings' && isOwner}
 						<div class="grid gap-5 lg:grid-cols-2 lg:items-start">
 							<section class="admin-panel overflow-hidden" in:fly={{ y: 12, duration: 240, easing: cubicOut }}>
 								<div class="flex items-center gap-3 border-b border-[#F1ECE4] px-5 py-5 sm:px-6">
@@ -3392,6 +3460,17 @@
 												/>
 											</div>
 										</div>
+										{#if accountRole === 'stylist'}
+											<div class="block">
+												<span class="text-xs font-medium text-[#5E636A]">綁定設計師身份（登入後僅見該設計師個人業績）</span>
+												<WarmSelect
+													bind:value={accountStylistId}
+													options={accountStylistOptions}
+													ariaLabel="綁定設計師"
+													class="mt-1"
+												/>
+											</div>
+										{/if}
 										<div class="flex justify-end pt-1">
 											<button
 												type="button"
@@ -3421,7 +3500,13 @@
 																<span class="ml-1 text-xs font-normal text-[#848990]">({acc.username})</span>
 															</p>
 															<p class="text-xs text-[#848990]">
-																{acc.role === 'owner' ? '老闆 · 完整管理' : '設計師／店員'}
+																{#if acc.role === 'owner'}
+																	老闆 · 完整管理與總營收
+																{:else if acc.stylistName}
+																	設計師 · 綁定「{acc.stylistName}」
+																{:else}
+																	設計師 · 尚未綁定設計師名稱
+																{/if}
 															</p>
 														</div>
 													</div>
@@ -3532,24 +3617,26 @@
 						</button>
 					</form>
 
-					<div class="my-5 flex items-center gap-3">
-						<div class="h-px flex-1 bg-[#EFEBE3]"></div>
-						<span class="text-xs text-[#848990]">或</span>
-						<div class="h-px flex-1 bg-[#EFEBE3]"></div>
-					</div>
+					{#if lineEnabled}
+						<div class="my-5 flex items-center gap-3">
+							<div class="h-px flex-1 bg-[#EFEBE3]"></div>
+							<span class="text-xs text-[#848990]">或</span>
+							<div class="h-px flex-1 bg-[#EFEBE3]"></div>
+						</div>
 
-					<button
-						type="button"
-						onclick={retryLineLogin}
-						class="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#C9DAE8] bg-[#EDF3F8] px-5 py-3 text-sm font-medium text-[#3F6686] transition-colors hover:bg-[#E1ECF5]"
-					>
-						使用 LINE 管理員帳號登入
-					</button>
+						<button
+							type="button"
+							onclick={retryLineLogin}
+							class="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#C9DAE8] bg-[#EDF3F8] px-5 py-3 text-sm font-medium text-[#3F6686] transition-colors hover:bg-[#E1ECF5]"
+						>
+							使用 LINE 管理員帳號登入
+						</button>
 
-					{#if !data.hasPasswordLoginConfigured}
-						<p class="mt-4 rounded-xl bg-[#FAF8F4] px-3.5 py-2.5 text-xs leading-relaxed text-[#848990]">
-							尚未建立櫃檯密碼帳號？請先用 LINE 管理員帳號登入後，至「店家設定」建立櫃檯電腦帳密。
-						</p>
+						{#if !data.hasPasswordLoginConfigured}
+							<p class="mt-4 rounded-xl bg-[#FAF8F4] px-3.5 py-2.5 text-xs leading-relaxed text-[#848990]">
+								尚未建立櫃檯密碼帳號？請先用 LINE 管理員帳號登入後，至「店家設定」建立櫃檯電腦帳密。
+							</p>
+						{/if}
 					{/if}
 				</div>
 			{:else if authState === 'error'}

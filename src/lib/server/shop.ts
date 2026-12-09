@@ -13,7 +13,9 @@ export type AdminAccountSummary = {
 	shopId: string;
 	username: string;
 	displayName: string;
-	role: 'owner' | 'staff';
+	role: 'owner' | 'stylist';
+	stylistId: string | null;
+	stylistName: string | null;
 	isActive: boolean;
 	createdAt: Date;
 	updatedAt: Date;
@@ -297,20 +299,48 @@ export const listAdminAccountSummaries = async (
 	shopId = DEFAULT_SHOP_ID
 ): Promise<AdminAccountSummary[]> => {
 	const db = initDb(platform);
-	return db
-		.select({
-			id: adminAccounts.id,
-			shopId: adminAccounts.shopId,
-			username: adminAccounts.username,
-			displayName: adminAccounts.displayName,
-			role: adminAccounts.role,
-			isActive: adminAccounts.isActive,
-			createdAt: adminAccounts.createdAt,
-			updatedAt: adminAccounts.updatedAt
-		})
-		.from(adminAccounts)
-		.where(eq(adminAccounts.shopId, shopId))
-		.orderBy(asc(adminAccounts.createdAt));
+	const [accounts, shopStylists] = await Promise.all([
+		db
+			.select({
+				id: adminAccounts.id,
+				shopId: adminAccounts.shopId,
+				username: adminAccounts.username,
+				displayName: adminAccounts.displayName,
+				role: adminAccounts.role,
+				stylistId: adminAccounts.stylistId,
+				isActive: adminAccounts.isActive,
+				createdAt: adminAccounts.createdAt,
+				updatedAt: adminAccounts.updatedAt
+			})
+			.from(adminAccounts)
+			.where(eq(adminAccounts.shopId, shopId))
+			.orderBy(asc(adminAccounts.createdAt)),
+		listStylists(platform, shopId)
+	]);
+
+	const stylistNameMap = new Map(shopStylists.map((s) => [s.id, s.name]));
+	return accounts.map(
+		(acc: {
+			id: string;
+			shopId: string;
+			username: string;
+			displayName: string;
+			role: string;
+			stylistId: string | null;
+			isActive: boolean;
+			createdAt: Date;
+			updatedAt: Date;
+		}) => {
+			const normalizedRole = acc.role === 'owner' ? 'owner' : 'stylist';
+			const cleanStylistId = normalizedRole === 'stylist' ? (acc.stylistId ?? null) : null;
+			return {
+				...acc,
+				role: normalizedRole,
+				stylistId: cleanStylistId,
+				stylistName: cleanStylistId ? (stylistNameMap.get(cleanStylistId) ?? null) : null
+			};
+		}
+	);
 };
 
 export const upsertAdminAccount = async (
@@ -319,7 +349,8 @@ export const upsertAdminAccount = async (
 		username: string;
 		displayName: string;
 		password?: string;
-		role?: 'owner' | 'staff';
+		role?: 'owner' | 'stylist' | 'staff';
+		stylistId?: string | null;
 		isActive?: boolean;
 	},
 	shopId = DEFAULT_SHOP_ID
@@ -328,6 +359,26 @@ export const upsertAdminAccount = async (
 	const cleanUsername = input.username.trim().toLowerCase();
 	const cleanName = input.displayName.trim();
 	const now = new Date();
+	const targetRole = input.role ? (input.role === 'owner' ? 'owner' : 'stylist') : undefined;
+
+	let resolvedStylistId: string | null | undefined = undefined;
+	if (targetRole === 'owner') {
+		resolvedStylistId = null;
+	} else if (input.stylistId !== undefined) {
+		const trimmed = typeof input.stylistId === 'string' ? input.stylistId.trim() : '';
+		if (!trimmed) {
+			resolvedStylistId = null;
+		} else {
+			const [stylistRow] = await db
+				.select({ id: stylists.id })
+				.from(stylists)
+				.where(and(eq(stylists.id, trimmed), eq(stylists.shopId, shopId)));
+			if (!stylistRow) {
+				throw new Error('選擇的設計師不存在');
+			}
+			resolvedStylistId = stylistRow.id;
+		}
+	}
 
 	const [existing] = await db
 		.select()
@@ -342,7 +393,8 @@ export const upsertAdminAccount = async (
 		if (input.password) {
 			patch.passwordHash = await hashPassword(input.password);
 		}
-		if (input.role) patch.role = input.role;
+		if (targetRole) patch.role = targetRole;
+		if (resolvedStylistId !== undefined) patch.stylistId = resolvedStylistId;
 		if (typeof input.isActive === 'boolean') patch.isActive = input.isActive;
 		await db
 			.update(adminAccounts)
@@ -358,7 +410,8 @@ export const upsertAdminAccount = async (
 			username: cleanUsername,
 			displayName: cleanName || cleanUsername,
 			passwordHash,
-			role: input.role || 'owner',
+			role: targetRole || 'owner',
+			stylistId: targetRole === 'stylist' ? (resolvedStylistId ?? null) : null,
 			isActive: input.isActive ?? true,
 			createdAt: now,
 			updatedAt: now

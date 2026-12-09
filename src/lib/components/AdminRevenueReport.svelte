@@ -6,16 +6,22 @@
 	let {
 		report,
 		bookingStats,
+		role = 'owner',
+		actorStylistId = null,
 		busy = false,
 		onReloadReport,
 		onVoidTransaction
 	}: {
 		report: PosDashboardReport;
 		bookingStats: AdminDashboardStats | null;
+		role?: 'owner' | 'stylist';
+		actorStylistId?: string | null;
 		busy?: boolean;
 		onReloadReport: (params: { date?: string; month?: string }) => Promise<void> | void;
 		onVoidTransaction: (transactionId: string, reason?: string) => Promise<void> | void;
 	} = $props();
+
+	const isStylistView = $derived(role === 'stylist' || report.scope === 'stylist');
 
 	let rankBy = $state<'revenue' | 'count'>('revenue');
 	let ledgerTab = $state<'day' | 'month'>('day');
@@ -115,6 +121,15 @@
 </script>
 
 <div class="space-y-5">
+	{#if isStylistView && !actorStylistId}
+		<div class="rounded-2xl border border-[#D7D0EA] bg-[#F2EFF9] px-5 py-4 text-sm text-[#6A5D93]">
+			<p class="font-bold">此設計師帳號尚未綁定設計師名單</p>
+			<p class="mt-1 text-xs opacity-90">
+				請請店家老闆前往「店家設定 → 櫃檯與員工帳號管理」將此帳號綁定至您的設計師名稱，系統即可統計您的個人業績。
+			</p>
+		</div>
+	{/if}
+
 	<!-- Controls Bar -->
 	<section class="admin-panel flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-6">
 		<div class="flex flex-wrap items-center gap-2.5">
@@ -172,7 +187,7 @@
 		<article class="admin-panel p-5">
 			<div class="flex items-center justify-between gap-2">
 				<span class="rounded-full border border-[#C9DAE8] bg-[#EDF3F8] px-2.5 py-0.5 text-xs font-bold text-[#3F6686]">
-					當日實收 · {report.day.date.slice(5).replace('-', '/')}
+					{isStylistView ? '當日個人業績' : '當日實收'} · {report.day.date.slice(5).replace('-', '/')}
 				</span>
 				<span class="text-xs font-medium tabular-nums text-[#848990]">{report.day.orderCount} 筆</span>
 			</div>
@@ -200,7 +215,7 @@
 		<article class="admin-panel p-5">
 			<div class="flex items-center justify-between gap-2">
 				<span class="rounded-full border border-[#ECD6BF] bg-[#FBF3EA] px-2.5 py-0.5 text-xs font-bold text-[#B2723E]">
-					當月累計營業額
+					{isStylistView ? '當月個人累計業績' : '當月累計營業額'}
 				</span>
 				<span class="text-xs font-medium tabular-nums text-[#848990]">{report.month.orderCount} 筆</span>
 			</div>
@@ -370,62 +385,68 @@
 		</section>
 	</div>
 
-	<!-- Stylist Performance Breakdown -->
-	<section class="admin-panel p-5 sm:p-6">
-		<div class="border-b border-[#F1ECE4] pb-4">
-			<h3 class="text-base font-bold text-[#2B2D30] sm:text-lg">設計師個人業績統計</h3>
-			<p class="mt-0.5 text-xs text-[#848990]">日後新增設計師後，可即時查看每位設計師當月實收與主力項目</p>
-		</div>
+	{#if !isStylistView}
+		<!-- Stylist Performance Breakdown (Owner Only) -->
+		<section class="admin-panel p-5 sm:p-6">
+			<div class="border-b border-[#F1ECE4] pb-4">
+				<h3 class="text-base font-bold text-[#2B2D30] sm:text-lg">設計師個人業績統計</h3>
+				<p class="mt-0.5 text-xs text-[#848990]">日後新增設計師後，可即時查看每位設計師當月實收與主力項目</p>
+			</div>
 
-		{#if report.month.byStylist.length > 0}
-			<div class="mt-4 divide-y divide-[#F1ECE4]">
-				{#each report.month.byStylist as s (s.stylistName)}
-					<div class="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-1 last:pb-0">
-						<div class="flex items-center gap-3">
-							<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F2EFF9] text-sm font-bold text-[#6A5D93]">
-								{s.stylistName.slice(0, 1)}
-							</span>
-							<div>
-								<p class="text-sm font-bold text-[#2B2D30]">{s.stylistName}</p>
-								<p class="mt-0.5 text-xs text-[#848990]">
-									{s.topServices.length > 0
-										? s.topServices.map((t) => `${t.itemName} ×${t.count}`).join(' ・ ')
-										: '尚無項目明細'}
-								</p>
+			{#if report.month.byStylist.length > 0}
+				<div class="mt-4 divide-y divide-[#F1ECE4]">
+					{#each report.month.byStylist as s (s.stylistName)}
+						<div class="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-1 last:pb-0">
+							<div class="flex items-center gap-3">
+								<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F2EFF9] text-sm font-bold text-[#6A5D93]">
+									{s.stylistName.slice(0, 1)}
+								</span>
+								<div>
+									<p class="text-sm font-bold text-[#2B2D30]">{s.stylistName}</p>
+									<p class="mt-0.5 text-xs text-[#848990]">
+										{s.topServices.length > 0
+											? s.topServices.map((t) => `${t.itemName} ×${t.count}`).join(' ・ ')
+											: '尚無項目明細'}
+									</p>
+								</div>
+							</div>
+
+							<div class="flex items-center gap-5 text-right tabular-nums">
+								<div>
+									<p class="text-[11px] text-[#848990]">結帳筆數 / 客單</p>
+									<p class="text-xs font-medium text-[#5E636A]">
+										{s.orderCount} 筆 · 均 NT$ {s.avgTicket.toLocaleString()}
+									</p>
+								</div>
+								<div>
+									<p class="text-[11px] text-[#848990]">本月實收</p>
+									<p class="text-base font-bold text-[#3F6686]">
+										NT$ {s.revenue.toLocaleString()}
+									</p>
+								</div>
 							</div>
 						</div>
-
-						<div class="flex items-center gap-5 text-right tabular-nums">
-							<div>
-								<p class="text-[11px] text-[#848990]">結帳筆數 / 客單</p>
-								<p class="text-xs font-medium text-[#5E636A]">
-									{s.orderCount} 筆 · 均 NT$ {s.avgTicket.toLocaleString()}
-								</p>
-							</div>
-							<div>
-								<p class="text-[11px] text-[#848990]">本月實收</p>
-								<p class="text-base font-bold text-[#3F6686]">
-									NT$ {s.revenue.toLocaleString()}
-								</p>
-							</div>
-						</div>
-					</div>
-				{/each}
-			</div>
-		{:else}
-			<div class="mt-4 rounded-2xl border border-dashed border-[#E5E0D8] bg-[#FAF8F4] px-4 py-8 text-center text-xs text-[#848990]">
-				本月尚無設計師業績資料
-			</div>
-		{/if}
-	</section>
+					{/each}
+				</div>
+			{:else}
+				<div class="mt-4 rounded-2xl border border-dashed border-[#E5E0D8] bg-[#FAF8F4] px-4 py-8 text-center text-xs text-[#848990]">
+					本月尚無設計師業績資料
+				</div>
+			{/if}
+		</section>
+	{/if}
 
 	<!-- Transaction Ledger (Daily / Monthly) -->
 	<section class="admin-panel p-5 sm:p-6">
 		<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1ECE4] pb-4">
 			<div>
-				<h3 class="text-base font-bold text-[#2B2D30] sm:text-lg">結帳收款明細</h3>
+				<h3 class="text-base font-bold text-[#2B2D30] sm:text-lg">
+					{isStylistView ? '我的結帳紀錄' : '結帳收款明細'}
+				</h3>
 				<p class="mt-0.5 text-xs text-[#848990]">
-					若輸入有誤可點選「作廢」，作廢後不計入營業額並可重新結帳
+					{isStylistView
+						? '僅顯示由您經手的個人結帳明細，如需作廢帳單請聯繫店家老闆'
+						: '若輸入有誤可點選「作廢」，作廢後不計入營業額並可重新結帳'}
 				</p>
 			</div>
 
@@ -500,7 +521,7 @@
 								NT$ {tx.totalAmount.toLocaleString()}
 							</span>
 
-							{#if !isVoided}
+							{#if !isVoided && !isStylistView}
 								{#if confirmingVoidId === tx.id}
 									<div class="flex items-center gap-1.5">
 										<button

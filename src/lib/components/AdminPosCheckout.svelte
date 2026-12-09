@@ -40,6 +40,8 @@
 		stylists,
 		shopSettings,
 		customers = [],
+		actorRole = 'owner',
+		actorStylistId = null,
 		draft = null,
 		reportDate,
 		reportMonth,
@@ -52,6 +54,8 @@
 		stylists: StylistRecord[];
 		shopSettings: ShopSettingsRecord | null;
 		customers?: CustomerRecord[];
+		actorRole?: 'owner' | 'stylist';
+		actorStylistId?: string | null;
 		draft?: PosDraft | null;
 		reportDate?: string;
 		reportMonth?: string;
@@ -64,6 +68,12 @@
 		onGoSettings: () => void;
 		onGoStats: () => void;
 	} = $props();
+
+	const lockedStylist = $derived(
+		actorRole === 'stylist' && actorStylistId
+			? stylists.find((s) => s.id === actorStylistId) ?? null
+			: null
+	);
 
 	const categoryGroupsMeta: {
 		key: CatalogCategory;
@@ -245,6 +255,10 @@
 	});
 
 	$effect(() => {
+		if (lockedStylist) {
+			stylistId = lockedStylist.id;
+			return;
+		}
 		if (!stylistId && !draft && activeStylists.length === 1) {
 			stylistId = activeStylists[0].id;
 		}
@@ -643,7 +657,22 @@
 				{/if}
 
 				<!-- Customer & Stylist -->
-				{#if activeStylists.length >= 2}
+				{#if lockedStylist}
+					<div>
+						<div class="flex items-center justify-between">
+							<span class="text-xs font-medium text-[#848990]">顧客稱呼</span>
+							<span class="rounded-full bg-[#F2EFF9] px-2.5 py-0.5 text-[11px] font-medium text-[#6A5D93]">
+								本人業績：{lockedStylist.name}
+							</span>
+						</div>
+						<input
+							type="text"
+							bind:value={customerName}
+							placeholder="現場客（可不填）"
+							class="mt-1.5 w-full rounded-xl border border-[#E5E0D8] bg-[#FAF8F4] px-3.5 py-2 text-sm text-[#2B2D30] focus:border-[#9A8472] focus:bg-white focus:outline-none"
+						/>
+					</div>
+				{:else if activeStylists.length >= 2}
 					<div class="grid gap-3 sm:grid-cols-2">
 						<label class="block">
 							<span class="text-xs font-medium text-[#848990]">顧客稱呼</span>

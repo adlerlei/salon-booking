@@ -28,6 +28,8 @@ declare global {
 			adminAuth: import('$lib/server/auth/types').AuthIdentity | null;
 			/** LINE 管理員白名單用；僅 provider=line 時有值 */
 			lineUserId: string | null;
+			/** 多店家租戶識別，預設 'default'（JO造型髮藝） */
+			shopId: string;
 		}
 	}
 }

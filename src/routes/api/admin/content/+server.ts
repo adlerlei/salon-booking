@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
-import { requireAdmin } from '$lib/server/admin';
+import { requireOwner } from '$lib/server/admin';
 import { getDbErrorMessage, initDb, isD1QuotaExceededError } from '$lib/server/db';
 import { announcements, articles } from '$lib/server/db/schema';
 import { listAdminAnnouncements, listAdminArticles } from '$lib/server/news';
@@ -35,7 +35,7 @@ const handleContentError = (err: unknown, fallback: string) => {
 
 export async function GET({ locals, platform }) {
 	try {
-		const auth = await requireAdmin(locals, platform);
+		const auth = await requireOwner(locals, platform);
 		if ('error' in auth) return auth.error;
 
 		return json(
@@ -51,7 +51,7 @@ export async function GET({ locals, platform }) {
 
 export async function POST({ request, locals, platform }) {
 	try {
-		const auth = await requireAdmin(locals, platform);
+		const auth = await requireOwner(locals, platform);
 		if ('error' in auth) return auth.error;
 
 		const body = (await request.json()) as ContentBody;
@@ -115,7 +115,7 @@ export async function POST({ request, locals, platform }) {
 
 export async function PATCH({ request, locals, platform }) {
 	try {
-		const auth = await requireAdmin(locals, platform);
+		const auth = await requireOwner(locals, platform);
 		if ('error' in auth) return auth.error;
 
 		const body = (await request.json()) as ContentBody;
@@ -188,7 +188,7 @@ export async function PATCH({ request, locals, platform }) {
 
 export async function DELETE({ request, locals, platform }) {
 	try {
-		const auth = await requireAdmin(locals, platform);
+		const auth = await requireOwner(locals, platform);
 		if ('error' in auth) return auth.error;
 
 		const body = (await request.json()) as ContentBody;

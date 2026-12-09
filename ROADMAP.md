@@ -130,12 +130,12 @@
 
 ---
 
-## 第四階段：多店家髮廊通用 SaaS 規劃（下一步預留）
+## 第四階段：Ubuntu SQLite3 遷移 ＋ 多店家 SaaS 與角色分權（進行中）
 
-- [ ] **租戶隔離**：所有業務資料表（預約、結帳、價目、設計師、公休、公告、專欄）全面以 `shop_id` 隔離，新增 `shops` 店家主檔（Slug、網域、營業規則）
-- [ ] **多店獨立入口**：支援 `/s/[slug]` 或獨立自訂網域進入各店專屬官網、預約與後台
-- [ ] **獨立整合設定**：支援各店家自行綁定專屬 LINE Official Account / LIFF ID / LINE Pay / Web Push
-- [ ] **權限分級**：區分「店家老闆（看全店營收與設定）」與「設計師／店員（結帳與個人業績）」角色
+- [x] **Ubuntu Node.js + 雙層 SQLite3 引擎（本地驗證中）**：切換 `@sveltejs/adapter-node`，建立 `data/platform.db` ＋ 一店一庫 `data/shops/{shop_id}/salon.db`（WAL 模式與自動遷移），並備妥 `systemd`＋Caddy、D1 匯入與 R2／Google Drive／GitHub 三重加密備份腳本
+- [x] **權限分級（本地驗證中）**：實作「店家老闆（全店營收與設定）」與「設計師（預約、結帳與綁定後僅看個人業績）」前後端隔離（`0013_stylist_rbac`）
+- [ ] **公開行銷頁與多店入口（`salon.jianyinlyu.com`）**：建立平台行銷介紹與註冊開通頁、支援 `salon.jianyinlyu.com/{shopSlug}/...` 路徑分流、PWA 安裝／推播引導（新店家不依賴 LINE）
+- [ ] **超級管理員專區 ＋ 訂閱收款**：超級管理員帳密與專屬平台控制台（店家開通／停用／用量檢視），以及試用期與訂閱金流串接
 
 ---
 

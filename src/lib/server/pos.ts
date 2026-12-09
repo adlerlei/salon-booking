@@ -58,6 +58,8 @@ export type StylistRevenueStat = {
 };
 
 export type PosDashboardReport = {
+	scope: 'shop' | 'stylist';
+	scopedStylistId: string | null;
 	day: {
 		date: string;
 		revenue: number;
@@ -407,7 +409,7 @@ export const voidTransaction = async (
 export const getPosDashboardReport = async (
 	platform: Readonly<App.Platform> | undefined,
 	shopId = DEFAULT_SHOP_ID,
-	options?: { date?: string; month?: string }
+	options?: { date?: string; month?: string; stylistIdFilter?: string | null }
 ): Promise<PosDashboardReport> => {
 	const db = initDb(platform);
 	const todayParts = getTaipeiNowParts();
@@ -431,23 +433,34 @@ export const getPosDashboardReport = async (
 			: prevBounds.lastDay;
 	const prevCutoffDate = `${prevMonth}-${String(cutoffDay).padStart(2, '0')}`;
 
+	const isStylistScoped = options?.stylistIdFilter !== undefined;
+	const scopedStylistId =
+		typeof options?.stylistIdFilter === 'string' && options.stylistIdFilter.trim()
+			? options.stylistIdFilter.trim()
+			: null;
+
+	const txConditions = [
+		eq(transactions.shopId, shopId),
+		or(
+			and(
+				gte(transactions.paidDate, prevBounds.start),
+				lte(transactions.paidDate, targetBounds.end)
+			),
+			eq(transactions.paidDate, targetDate)
+		)
+	];
+	if (scopedStylistId) {
+		txConditions.push(eq(transactions.stylistId, scopedStylistId));
+	}
+
 	const [rawTransactions, completedAppointmentRows] = await Promise.all([
-		db
-			.select()
-			.from(transactions)
-			.where(
-				and(
-					eq(transactions.shopId, shopId),
-					or(
-						and(
-							gte(transactions.paidDate, prevBounds.start),
-							lte(transactions.paidDate, targetBounds.end)
-						),
-						eq(transactions.paidDate, targetDate)
-					)
-				)
-			)
-			.orderBy(desc(transactions.paidAt), desc(transactions.createdAt)),
+		isStylistScoped && !scopedStylistId
+			? Promise.resolve([] as TransactionRecord[])
+			: db
+					.select()
+					.from(transactions)
+					.where(and(...txConditions))
+					.orderBy(desc(transactions.paidAt), desc(transactions.createdAt)),
 		db
 			.select({ appointmentId: transactions.appointmentId })
 			.from(transactions)
@@ -632,6 +645,8 @@ export const getPosDashboardReport = async (
 		.filter((id): id is string => typeof id === 'string' && id.length > 0);
 
 	return {
+		scope: isStylistScoped ? 'stylist' : 'shop',
+		scopedStylistId: isStylistScoped ? scopedStylistId : null,
 		day: {
 			date: targetDate,
 			revenue: dayRevenue,

@@ -19,7 +19,11 @@ export async function GET({ locals, platform }) {
 		if ('error' in auth) return auth.error;
 
 		const records = await listAdminBookings(platform);
-		return json({ success: true, records, stats: buildAdminDashboardStats(records) });
+		return json({
+			success: true,
+			records,
+			stats: auth.actor.role === 'owner' ? buildAdminDashboardStats(records) : null
+		});
 	} catch (err) {
 		console.error('Failed to fetch admin bookings:', err);
 		return json(
@@ -168,7 +172,11 @@ export async function POST({ request, locals, platform }) {
 		});
 
 		const records = await listAdminBookings(platform);
-		return json({ success: true, records, stats: buildAdminDashboardStats(records) });
+		return json({
+			success: true,
+			records,
+			stats: auth.actor.role === 'owner' ? buildAdminDashboardStats(records) : null
+		});
 	} catch (err) {
 		console.error('Failed to create manual booking:', err);
 		return json(
@@ -200,7 +208,11 @@ export async function PATCH({ request, locals, platform }) {
 			.where(eq(appointments.id, appointmentId));
 
 		const records = await listAdminBookings(platform);
-		return json({ success: true, records, stats: buildAdminDashboardStats(records) });
+		return json({
+			success: true,
+			records,
+			stats: auth.actor.role === 'owner' ? buildAdminDashboardStats(records) : null
+		});
 	} catch (err) {
 		console.error('Failed to update admin booking:', err);
 		return json(

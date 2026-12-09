@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { requireAdmin } from '$lib/server/admin';
+import { requireAdmin, requireOwner } from '$lib/server/admin';
 import { getDbErrorMessage } from '$lib/server/db';
 import { createStylist, listStylists, updateStylist } from '$lib/server/shop';
 
@@ -20,7 +20,7 @@ export async function GET({ locals, platform }) {
 
 export async function POST({ request, locals, platform }) {
 	try {
-		const auth = await requireAdmin(locals, platform);
+		const auth = await requireOwner(locals, platform);
 		if ('error' in auth) return auth.error;
 
 		const body = (await request.json()) as { name?: unknown };
@@ -39,7 +39,7 @@ export async function POST({ request, locals, platform }) {
 
 export async function PATCH({ request, locals, platform }) {
 	try {
-		const auth = await requireAdmin(locals, platform);
+		const auth = await requireOwner(locals, platform);
 		if ('error' in auth) return auth.error;
 
 		const body = (await request.json()) as {

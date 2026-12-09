@@ -17,6 +17,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 			: null;
 	event.locals.adminAuth =
 		adminIdentity && adminIdentity.provider === 'admin_password' ? adminIdentity : null;
+	event.locals.shopId = 'default';
 	event.locals.lineUserId = event.locals.auth?.provider === 'line' ? event.locals.auth.subject : null;
 
 	const response = await resolve(event);
