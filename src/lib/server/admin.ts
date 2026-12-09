@@ -1,11 +1,23 @@
 import { json } from '@sveltejs/kit';
-import { eq, gte } from 'drizzle-orm';
+import { and, eq, gte } from 'drizzle-orm';
 import { initDb } from '$lib/server/db';
-import { admins, appointments } from '$lib/server/db/schema';
+import { adminAccounts, admins, appointments } from '$lib/server/db/schema';
 import { getTaipeiNowParts } from '$lib/server/time';
+
+export const DEFAULT_SHOP_ID = 'default';
 
 type AdminBookingRecord = typeof appointments.$inferSelect;
 export type AdminRecord = typeof admins.$inferSelect;
+
+export type AdminActor = {
+	actorId: string;
+	lineUserId: string;
+	adminName: string;
+	authMethod: 'line' | 'password';
+	role: 'owner' | 'staff';
+	shopId: string;
+	adminRecord: AdminRecord;
+};
 
 type ServiceStat = {
 	serviceType: string;
@@ -116,6 +128,13 @@ const buildPeriodStats = (
 	};
 };
 
+export const getEnvAdminCredentials = (env: Env | undefined) => {
+	const username = (env?.ADMIN_USERNAME || process.env.ADMIN_USERNAME || '').trim();
+	const password = env?.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || '';
+	if (!username || !password) return null;
+	return { username, password };
+};
+
 export const getAdminRecord = async (
 	platform: Readonly<App.Platform> | undefined,
 	lineUserId: string | null
@@ -128,20 +147,94 @@ export const getAdminRecord = async (
 	return adminRecord ?? null;
 };
 
+export const resolveAdminActor = async (
+	locals: App.Locals,
+	platform: Readonly<App.Platform> | undefined
+): Promise<AdminActor | null> => {
+	if (locals.adminAuth?.provider === 'admin_password') {
+		const auth = locals.adminAuth;
+		if (auth.subject.startsWith('env:')) {
+			const envCreds = getEnvAdminCredentials(platform?.env);
+			if (!envCreds || auth.subject !== `env:${envCreds.username}`) {
+				return null;
+			}
+			const actorId = `admin:${envCreds.username}`;
+			return {
+				actorId,
+				lineUserId: actorId,
+				adminName: auth.name || envCreds.username,
+				authMethod: 'password',
+				role: 'owner',
+				shopId: DEFAULT_SHOP_ID,
+				adminRecord: {
+					lineUserId: actorId,
+					name: auth.name || envCreds.username,
+					createdAt: new Date()
+				}
+			};
+		}
+
+		const db = initDb(platform);
+		const [account] = await db
+			.select()
+			.from(adminAccounts)
+			.where(and(eq(adminAccounts.username, auth.subject), eq(adminAccounts.isActive, true)));
+		if (!account) return null;
+
+		const actorId = `admin:${account.username}`;
+		return {
+			actorId,
+			lineUserId: actorId,
+			adminName: account.displayName,
+			authMethod: 'password',
+			role: account.role,
+			shopId: account.shopId || DEFAULT_SHOP_ID,
+			adminRecord: {
+				lineUserId: actorId,
+				name: account.displayName,
+				createdAt: account.createdAt
+			}
+		};
+	}
+
+	if (locals.auth?.provider === 'line') {
+		const adminRecord = await getAdminRecord(platform, locals.auth.subject);
+		if (!adminRecord) return null;
+		return {
+			actorId: locals.auth.subject,
+			lineUserId: locals.auth.subject,
+			adminName: adminRecord.name,
+			authMethod: 'line',
+			role: 'owner',
+			shopId: DEFAULT_SHOP_ID,
+			adminRecord
+		};
+	}
+
+	return null;
+};
+
 export const requireAdmin = async (
 	locals: App.Locals,
 	platform: Readonly<App.Platform> | undefined
-): Promise<{ lineUserId: string; adminRecord: AdminRecord } | { error: Response }> => {
-	if (!locals.lineUserId) {
-		return { error: json({ success: false, message: '請先完成 LINE 驗證' }, { status: 401 }) };
+): Promise<
+	| {
+			lineUserId: string;
+			adminRecord: AdminRecord;
+			actor: AdminActor;
+	  }
+	| { error: Response }
+> => {
+	if (!locals.adminAuth && locals.auth?.provider !== 'line') {
+		return { error: json({ success: false, message: '請先登入管理員帳號' }, { status: 401 }) };
 	}
 
-	const adminRecord = await getAdminRecord(platform, locals.lineUserId);
-	if (!adminRecord) {
+	const actor = await resolveAdminActor(locals, platform);
+	if (!actor) {
 		return { error: json({ success: false, message: '沒有管理員權限' }, { status: 403 }) };
 	}
 
-	return { lineUserId: locals.lineUserId, adminRecord };
+	return { lineUserId: actor.lineUserId, adminRecord: actor.adminRecord, actor };
 };
 
 export const listAdminRecords = async (platform: Readonly<App.Platform> | undefined) => {
