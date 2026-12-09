@@ -1,12 +1,29 @@
 # JO造型髮藝 — 改版任務與解法
 
-版本對應：現行線上 `0.3.0`（與 `package.json` 相同）  
+版本對應：現行線上 `0.4.0`（與 `package.json` 相同）  
 分支：`main`／`develop`  
-正式網址：`https://jo-salon.jianyinlyu.com`（Pages 預設網址 `https://salon-booking-1uu.pages.dev` 仍可用）  
+正式網址：`https://salon.jianyinlyu.com`（JO造型髮藝專屬入口 `https://salon.jianyinlyu.com/jo-salon`）  
 原則：一套預約系統、兩種入口；LINE 圖文選單與熟客預約流程維持可用。
 
 > 本檔為改版規劃與任務的**唯一來源**。  
 > 外部金鑰／設定 → [`SETUP-TODO.md`](./SETUP-TODO.md)。
+
+---
+
+## 待處理任務（2026-12-10 紀錄・明天一起處理）
+
+### 多門市小收尾（讓新開通髮廊也零瑕疵）
+- [ ] 把 `manifest.webmanifest` 改成動態多店版（讓未來其他新店家加入主畫面時各自開啟自己的 `/{店名代號}/admin` 與店名）
+- [ ] 清理 Ubuntu `/etc/caddy/Caddyfile` 裡已停用的 `jo-salon.jianyinlyu.com` 區塊（避免 Caddy 背景持續嘗試幫舊網域申請憑證）
+- [ ] 關閉 Mac 本機 `127.0.0.1:4173` 測試伺服器
+
+### 帳號與雲端整理
+- [ ] 檢查 `adlerlei` 的 Cloudflare 帳號裡既有的 `salon` 專案，確認內容後決定刪除或轉移至 `jian`（`jianyinlyu@gmail.com`）帳號
+- [ ] 將專案新增／遷移到新的 GitHub 帳號（含後續加密備份庫設定）
+
+### 新功能規劃
+- [ ] 產品展示與販售模組
+- [ ] 店家自助訂閱金流方案
 
 ---
 
@@ -130,13 +147,14 @@
 
 ---
 
-## 第四階段：Ubuntu SQLite3 遷移 ＋ 多店家 SaaS 與角色分權（本地驗證完成，待遷移上線）
+## 第四階段：Ubuntu SQLite3 遷移 ＋ 多店家 SaaS 與角色分權（`0.4.0` 已上線 Ubuntu）
 
-- [x] **Ubuntu Node.js + 雙層 SQLite3 引擎（本地驗證完成）**：切換 `@sveltejs/adapter-node`，建立 `data/platform.db` ＋ 一店一庫 `data/shops/{shop_id}/salon.db`（WAL 模式與自動遷移），並備妥 `systemd`＋Caddy、D1 匯入與 R2／Google Drive／GitHub 三重加密備份腳本
-- [x] **權限分級（本地驗證完成）**：實作「店家老闆（全店營收與設定）」與「設計師（預約、結帳與綁定後僅看個人業績）」前後端隔離（`0013_stylist_rbac`）
-- [x] **公開行銷頁與多店入口（本地驗證完成）**：完成 `salon.jianyinlyu.com` 行銷官網（`/platform`）、自助註冊開通頁（`/register`）、`salon.jianyinlyu.com/{shopSlug}/...` 多店路徑分流與跨店 Session 隔離、以及新店 PWA 桌面安裝／推播引導（不依賴 LINE）
-- [x] **超級管理員專區（本地驗證完成）**：`/superadmin` 專屬帳密登入與平台控制台（檢視所有髮廊、即時資料庫統計、方案切換、延長試用與一鍵啟用／停權）
-- [ ] **Ubuntu 伺服器正式遷移與訂閱金流（下一步）**：匯出 JO 現有 D1 資料至 Ubuntu SQLite3、掛上 `salon.jianyinlyu.com` 與 `jo-salon.jianyinlyu.com`、後續選定並串接訂閱金流
+- [x] **Ubuntu Node.js + 雙層 SQLite3 引擎**：切換 `@sveltejs/adapter-node`，建立 `data/platform.db` ＋ 一店一庫 `data/shops/{shop_id}/salon.db`（WAL 模式與自動遷移），並備妥 `systemd`＋Caddy、D1 匯入與每小時快照／每日 R2 AES-256 加密備份排程
+- [x] **權限分級**：實作「店家老闆（全店營收與設定）」與「設計師（預約、結帳與綁定後僅看個人業績）」前後端隔離（`0013_stylist_rbac`）
+- [x] **公開行銷頁、SEO／GEO 與多店入口**：完成 `salon.jianyinlyu.com` 行銷官網（`/platform`）、Google SEO 與 AI 搜尋（`llms.txt`／`llms-full.txt`／JSON-LD）優化、自助註冊開通頁（`/register`）、`salon.jianyinlyu.com/{shopSlug}/...` 多店路徑分流與跨店 Session 隔離、以及新店 PWA 桌面安裝／推播引導（不依賴 LINE）
+- [x] **超級管理員專區**：`/superadmin` 專屬帳密登入與平台控制台（檢視所有髮廊、即時資料庫統計、方案切換、延長試用與一鍵啟用／停權）
+- [x] **Ubuntu 伺服器正式遷移上線**：已匯出 JO 現有 D1 資料（595 筆預約等）至 Ubuntu SQLite3、正式啟用 `salon.jianyinlyu.com` HTTPS、更新 LINE LIFF／圖文選單與 iPhone PWA 管理員推播驗證
+- [ ] **後續訂閱金流與多門市微調**：見上方「待處理任務（2026-12-10 紀錄）」
 
 ---
 
