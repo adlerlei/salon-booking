@@ -5,9 +5,12 @@
 	import { fade, fly, scale, slide } from 'svelte/transition';
 	import { onDestroy, onMount } from 'svelte';
 	import MultiDatePicker from '$lib/components/MultiDatePicker.svelte';
+	import AdminPosCheckout, { type PosDraft } from '$lib/components/AdminPosCheckout.svelte';
+	import AdminRevenueReport from '$lib/components/AdminRevenueReport.svelte';
 	import WarmDatePicker from '$lib/components/WarmDatePicker.svelte';
 	import WarmSelect from '$lib/components/WarmSelect.svelte';
 	import WarmToggle from '$lib/components/WarmToggle.svelte';
+	import type { PosDashboardReport } from '$lib/server/pos';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -35,6 +38,7 @@
 	};
 	type AdminTab =
 		| 'agenda'
+		| 'pos'
 		| 'catalog'
 		| 'stylists'
 		| 'stats'
@@ -70,6 +74,9 @@
 	let authState = $state<AuthState>('needs-session');
 	let records = $state<BookingRecord[]>([]);
 	let stats = $state<DashboardStats | null>(null);
+	let posReport = $state<PosDashboardReport | null>(null);
+	let posDraft = $state<PosDraft | null>(null);
+	let posBusy = $state(false);
 	let shopSettings = $state<ShopSettingsRecord | null>(null);
 	let stylists = $state<StylistRecord[]>([]);
 	let catalogItems = $state<CatalogItemRecord[]>([]);
@@ -308,6 +315,105 @@
 
 		return groups;
 	});
+
+	const checkedOutAppointmentIds = $derived(
+		new Set(posReport?.checkedOutAppointmentIds ?? [])
+	);
+
+	const startPosFromBooking = (record: BookingRecord) => {
+		const parsed = parseServicesJson(record);
+		const rawNames: string[] =
+			parsed && parsed.length > 0
+				? parsed.map((item) => item.service).filter(Boolean)
+				: record.serviceType
+						.split(/[、,]/)
+						.map((s: string) => s.trim())
+						.filter(Boolean);
+		const names: string[] = rawNames.length > 0 ? rawNames : [record.serviceType];
+
+		const items = names.map((name: string, idx: number) => {
+			const matched = catalogItems.find((item) => item.name === name);
+			return {
+				key: `draft-${record.id}-${idx}`,
+				catalogItemId: matched?.id ?? null,
+				itemType: matched?.itemType ?? ('service' as const),
+				category: matched?.category ?? ('cut' as const),
+				itemName: matched?.name ?? name,
+				quantity: 1,
+				unitPrice: matched?.defaultPrice ?? 0
+			};
+		});
+
+		posDraft = {
+			appointmentId: record.id,
+			appointmentLabel: `${record.customerName} · ${record.appointmentDate.replace('T', ' ')}`,
+			customerName: record.customerName,
+			customerPhone: record.phone ?? null,
+			stylistId: record.stylistId ?? '',
+			note: record.note ?? '',
+			items
+		};
+		activeTab = 'pos';
+	};
+
+	const reloadPosReport = async (params: { date?: string; month?: string }) => {
+		posBusy = true;
+		error = '';
+		try {
+			const search = new URLSearchParams();
+			if (params.date) search.set('date', params.date);
+			if (params.month) search.set('month', params.month);
+			const res = await fetch(`/api/admin/transactions?${search.toString()}`, {
+				headers: { 'Cache-Control': 'no-store' }
+			});
+			const result = (await res.json()) as {
+				success: boolean;
+				message?: string;
+				report?: PosDashboardReport;
+			};
+			if (!res.ok || !result.success || !result.report) {
+				error = result.message || '載入營業統計失敗';
+				return;
+			}
+			posReport = result.report;
+		} catch {
+			error = '載入營業統計失敗，請稍後再試';
+		} finally {
+			posBusy = false;
+		}
+	};
+
+	const voidPosTransaction = async (transactionId: string, reason?: string) => {
+		posBusy = true;
+		error = '';
+		try {
+			const res = await fetch('/api/admin/transactions', {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					action: 'void',
+					transactionId,
+					reason,
+					reportDate: posReport?.day.date,
+					reportMonth: posReport?.month.month
+				})
+			});
+			const result = (await res.json()) as {
+				success: boolean;
+				message?: string;
+				report?: PosDashboardReport;
+			};
+			if (!res.ok || !result.success || !result.report) {
+				error = result.message || '作廢結帳單失敗';
+				return;
+			}
+			posReport = result.report;
+		} catch {
+			error = '作廢結帳單失敗，請稍後再試';
+		} finally {
+			posBusy = false;
+		}
+	};
 
 	const handlePasswordLogin = async () => {
 		loginError = '';
@@ -1166,6 +1272,7 @@
 		authState = data.authState;
 		records = [...data.records];
 		stats = data.stats;
+		posReport = data.posReport ?? null;
 		shopSettings = data.shopSettings;
 		stylists = [...data.stylists];
 		catalogItems = [...data.catalogItems];
@@ -1404,15 +1511,26 @@
 			badge: () => upcomingBookings.length
 		},
 		{
-			id: 'stats',
+			id: 'pos',
 			group: 'daily',
-			label: '營業統計',
-			subtitle: '每日、每週與每月來客與服務分布',
+			label: '收銀結帳',
+			subtitle: '預約轉結帳、現場點單與快速調價收款',
 			activeRowClass: 'bg-[#FBF3EA] text-[#B2723E] ring-1 ring-[#ECD6BF]/80',
 			activeIconClass: 'bg-[#DB9B66] text-white shadow-xs',
 			medallionClass: 'bg-[#FBF3EA] text-[#B2723E] ring-1 ring-[#ECD6BF]/80',
 			badgeActiveClass: 'bg-[#DB9B66] text-white',
 			badgeIdleClass: 'bg-[#FBF3EA] text-[#B2723E]'
+		},
+		{
+			id: 'stats',
+			group: 'daily',
+			label: '營業統計',
+			subtitle: '當日／當月營業額、熱門服務與設計師業績',
+			activeRowClass: 'bg-[#F6F1EC] text-[#735E4D] ring-1 ring-[#E3D7CB]/80',
+			activeIconClass: 'bg-[#9A8472] text-white shadow-xs',
+			medallionClass: 'bg-[#F6F1EC] text-[#735E4D] ring-1 ring-[#E3D7CB]/80',
+			badgeActiveClass: 'bg-[#9A8472] text-white',
+			badgeIdleClass: 'bg-[#F6F1EC] text-[#735E4D]'
 		},
 		{
 			id: 'catalog',
@@ -1478,6 +1596,10 @@
 	{#if id === 'agenda'}
 		<svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
 			<path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+		</svg>
+	{:else if id === 'pos'}
+		<svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+			<path stroke-linecap="round" stroke-linejoin="round" d="M9 14.25l6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0c1.1.128 1.907 1.077 1.907 2.185z" />
 		</svg>
 	{:else if id === 'stats'}
 		<svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
@@ -1600,7 +1722,13 @@
 								<span class="h-1.5 w-1.5 rounded-full bg-[#8E82B5]"></span>
 							</div>
 						</div>
-						<div class="mt-3 grid grid-cols-2 gap-2.5">
+						<div class="mt-3 rounded-xl bg-white/90 px-3 py-2 ring-1 ring-[#EAE3D8]/80">
+							<p class="text-[11px] text-[#848990]">今日實收營業額</p>
+							<p class="mt-0.5 text-lg font-bold tabular-nums text-[#B2723E]">
+								NT$ {(posReport?.day.revenue ?? 0).toLocaleString()}
+							</p>
+						</div>
+						<div class="mt-2 grid grid-cols-2 gap-2">
 							<div class="rounded-xl bg-white/85 px-3 py-2 ring-1 ring-[#EAE3D8]/80">
 								<p class="text-[11px] text-[#848990]">今日預約</p>
 								<p class="mt-0.5 text-lg font-bold tabular-nums text-[#2B2D30]">
@@ -2150,10 +2278,24 @@
 																</div>
 															</div>
 
-															<div class="flex shrink-0 items-center justify-end gap-2">
+															<div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
 																<span class="rounded-full bg-[#F4F0E8] px-2.5 py-1 text-xs font-medium tabular-nums text-[#5E636A]">
 																	{record.durationMinutes} 分
 																</span>
+
+																{#if checkedOutAppointmentIds.has(record.id)}
+																	<span class="rounded-lg border border-[#C9DAE8] bg-[#EDF3F8] px-2.5 py-1 text-xs font-bold text-[#3F6686]">
+																		已結帳
+																	</span>
+																{:else}
+																	<button
+																		type="button"
+																		onclick={() => startPosFromBooking(record)}
+																		class="rounded-lg border border-[#ECD6BF] bg-[#FBF3EA] px-3 py-1 text-xs font-bold text-[#B2723E] transition-colors hover:bg-[#F5E6D3]"
+																	>
+																		轉結帳
+																	</button>
+																{/if}
 
 																{#if confirmingCancelId === record.id}
 																	<div class="flex items-center gap-1.5">
@@ -2204,7 +2346,27 @@
 							</div>
 						</section>
 
-					<!-- 2. 服務與價目 -->
+					<!-- 2. 收銀結帳 (POS) -->
+					{:else if activeTab === 'pos'}
+						<div in:fly={{ y: 12, duration: 240, easing: cubicOut }}>
+							<AdminPosCheckout
+								{catalogItems}
+								{stylists}
+								{shopSettings}
+								draft={posDraft}
+								reportDate={posReport?.day.date}
+								reportMonth={posReport?.month.month}
+								onClearDraft={() => (posDraft = null)}
+								onCompleted={({ report }) => {
+									posReport = report;
+									posDraft = null;
+								}}
+								onGoSettings={() => (activeTab = 'settings')}
+								onGoStats={() => (activeTab = 'stats')}
+							/>
+						</div>
+
+					<!-- 3. 服務與價目 -->
 					{:else if activeTab === 'catalog'}
 						<section class="admin-panel overflow-hidden" in:fly={{ y: 12, duration: 240, easing: cubicOut }}>
 							<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1ECE4] px-5 py-5 sm:px-6">
@@ -2536,68 +2698,21 @@
 
 					<!-- 4. 營業統計 -->
 					{:else if activeTab === 'stats'}
-						<section class="admin-panel overflow-hidden" in:fly={{ y: 12, duration: 240, easing: cubicOut }}>
-							<div class="flex items-center gap-3 border-b border-[#F1ECE4] px-5 py-5 sm:px-6">
-								<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FBF3EA] text-[#B2723E] ring-1 ring-[#ECD6BF]/80">
-									{@render navIcon('stats')}
-								</span>
-								<div>
-									<h2 class="text-lg font-bold text-[#2B2D30] sm:text-xl">預約與營業統計</h2>
-									<p class="mt-0.5 text-xs text-[#848990] sm:text-sm">
-										統計每日、每週與每月來客與服務分布（Milestone 2 將加入實收營業額與設計師業績報表）。
-									</p>
+						<div in:fly={{ y: 12, duration: 240, easing: cubicOut }}>
+							{#if posReport}
+								<AdminRevenueReport
+									report={posReport}
+									bookingStats={stats}
+									busy={posBusy}
+									onReloadReport={reloadPosReport}
+									onVoidTransaction={voidPosTransaction}
+								/>
+							{:else}
+								<div class="admin-panel p-10 text-center text-sm text-[#848990]">
+									營業統計載入中…
 								</div>
-							</div>
-
-							<div class="p-5 sm:p-6">
-								{#if stats}
-									<div class="grid gap-4 lg:grid-cols-3">
-										<article class="rounded-2xl border border-[#E3D7CB] bg-[#F6F1EC]/65 p-5">
-											<span class="inline-flex rounded-full border border-[#E3D7CB] bg-white px-3 py-0.5 text-xs font-bold text-[#735E4D]">
-												{stats.day.label}
-											</span>
-											<p class="mt-4 text-3xl font-bold tabular-nums text-[#2B2D30]">
-												{stats.day.visitorCount}
-												<span class="ml-1 text-sm font-normal text-[#735E4D]">位來客</span>
-											</p>
-											<p class="mt-4 border-t border-[#E3D7CB]/70 pt-3 text-sm leading-relaxed text-[#5E636A]">
-												{formatServiceSummary(stats.day.serviceStats)}
-											</p>
-										</article>
-
-										<article class="rounded-2xl border border-[#C9DAE8] bg-[#EDF3F8]/70 p-5">
-											<span class="inline-flex rounded-full border border-[#C9DAE8] bg-white px-3 py-0.5 text-xs font-bold text-[#3F6686]">
-												{stats.week.label}
-											</span>
-											<p class="mt-4 text-3xl font-bold tabular-nums text-[#2B2D30]">
-												{stats.week.visitorCount}
-												<span class="ml-1 text-sm font-normal text-[#3F6686]">位來客</span>
-											</p>
-											<p class="mt-4 border-t border-[#C9DAE8]/70 pt-3 text-sm leading-relaxed text-[#5E636A]">
-												{formatServiceSummary(stats.week.serviceStats)}
-											</p>
-										</article>
-
-										<article class="rounded-2xl border border-[#ECD6BF] bg-[#FBF3EA]/75 p-5">
-											<span class="inline-flex rounded-full border border-[#ECD6BF] bg-white px-3 py-0.5 text-xs font-bold text-[#B2723E]">
-												{stats.month.label}
-											</span>
-											<p class="mt-4 text-3xl font-bold tabular-nums text-[#2B2D30]">
-												{stats.month.visitorCount}
-												<span class="ml-1 text-sm font-normal text-[#B2723E]">位來客</span>
-											</p>
-											<p class="mt-4 border-t border-[#ECD6BF]/70 pt-3 text-sm leading-relaxed text-[#5E636A]">
-												{formatServiceSummary(stats.month.serviceStats)}
-											</p>
-										</article>
-									</div>
-								{:else}
-									<div class="rounded-2xl border border-dashed border-[#E5E0D8] bg-[#FAF8F4] p-10 text-center text-sm text-[#5E636A]">
-										統計資料整理中
-									</div>
-								{/if}
-							</div>
-						</section>
+							{/if}
+						</div>
 
 					<!-- 5. 公休設定 -->
 					{:else if activeTab === 'closures'}

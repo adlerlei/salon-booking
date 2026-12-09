@@ -192,3 +192,52 @@ export const adminAccounts = sqliteTable('admin_accounts', {
 		.notNull()
 		.$defaultFn(() => new Date())
 });
+
+export const transactions = sqliteTable('transactions', {
+	id: text('id')
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID()),
+	shopId: text('shop_id').notNull().default('default'),
+	appointmentId: text('appointment_id'),
+	customerName: text('customer_name').notNull().default('現場客'),
+	customerPhone: text('customer_phone'),
+	stylistId: text('stylist_id'),
+	stylistName: text('stylist_name').notNull().default('未指定'),
+	paymentMethod: text('payment_method', { enum: ['cash', 'line_pay', 'transfer'] })
+		.notNull()
+		.default('cash'),
+	subtotal: integer('subtotal').notNull().default(0),
+	adjustment: integer('adjustment').notNull().default(0),
+	totalAmount: integer('total_amount').notNull().default(0),
+	note: text('note'),
+	status: text('status', { enum: ['completed', 'voided'] })
+		.notNull()
+		.default('completed'),
+	voidReason: text('void_reason'),
+	paidDate: text('paid_date').notNull(), // YYYY-MM-DD (Asia/Taipei)
+	paidAt: text('paid_at').notNull(), // YYYY-MM-DDTHH:MM (Asia/Taipei)
+	createdBy: text('created_by').notNull(),
+	createdAt: integer('created_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	voidedAt: integer('voided_at', { mode: 'timestamp' })
+});
+
+export const transactionItems = sqliteTable('transaction_items', {
+	id: text('id')
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID()),
+	transactionId: text('transaction_id').notNull(),
+	shopId: text('shop_id').notNull().default('default'),
+	catalogItemId: text('catalog_item_id'),
+	itemType: text('item_type', { enum: ['service', 'product'] })
+		.notNull()
+		.default('service'),
+	category: text('category', { enum: ['cut', 'color', 'care', 'product'] })
+		.notNull()
+		.default('cut'),
+	itemName: text('item_name').notNull(),
+	quantity: integer('quantity').notNull().default(1),
+	unitPrice: integer('unit_price').notNull().default(0),
+	lineTotal: integer('line_total').notNull().default(0)
+});

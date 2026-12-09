@@ -8,6 +8,7 @@ import {
 import { getDbErrorMessage, initDb } from '$lib/server/db';
 import { adminAccounts } from '$lib/server/db/schema';
 import { isWebPushConfigured } from '$lib/server/notifications/webpush';
+import { getPosDashboardReport } from '$lib/server/pos';
 import {
 	ensureShopDefaults,
 	getShopSettings,
@@ -41,6 +42,7 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 			adminName: '',
 			records: [],
 			stats: null,
+			posReport: null,
 			shopSettings: null,
 			stylists: [],
 			catalogItems: [],
@@ -91,13 +93,15 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 
 		await ensureShopDefaults(platform, actor.shopId);
 
-		const [records, shopSettings, stylists, catalogItems, adminAccountList] = await Promise.all([
-			listAdminBookings(platform),
-			getShopSettings(platform, actor.shopId),
-			listStylists(platform, actor.shopId),
-			listCatalogItems(platform, actor.shopId),
-			listAdminAccountSummaries(platform, actor.shopId)
-		]);
+		const [records, shopSettings, stylists, catalogItems, adminAccountList, posReport] =
+			await Promise.all([
+				listAdminBookings(platform),
+				getShopSettings(platform, actor.shopId),
+				listStylists(platform, actor.shopId),
+				listCatalogItems(platform, actor.shopId),
+				listAdminAccountSummaries(platform, actor.shopId),
+				getPosDashboardReport(platform, actor.shopId)
+			]);
 
 		return {
 			authState: 'authorized' as const,
@@ -107,6 +111,7 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 			adminName: actor.adminName,
 			records,
 			stats: buildAdminDashboardStats(records),
+			posReport,
 			shopSettings,
 			stylists,
 			catalogItems,
@@ -124,6 +129,7 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 			adminName: '',
 			records: [],
 			stats: null,
+			posReport: null,
 			shopSettings: null,
 			stylists: [],
 			catalogItems: [],
